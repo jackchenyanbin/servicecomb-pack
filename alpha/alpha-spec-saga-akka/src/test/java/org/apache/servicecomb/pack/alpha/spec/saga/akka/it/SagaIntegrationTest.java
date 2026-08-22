@@ -41,7 +41,7 @@ import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -77,7 +77,7 @@ public class SagaIntegrationTest {
   MetricsService metricsService;
 
   @MockBean
-  ElasticsearchRestTemplate elasticsearchRestTemplate;
+  ElasticsearchOperations elasticsearchRestTemplate;
 
   @Before
   public void before(){

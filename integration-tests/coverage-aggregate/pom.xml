@@ -55,10 +55,6 @@
     </dependency>
     <dependency>
       <groupId>org.apache.servicecomb.pack</groupId>
-      <artifactId>omega-transport-servicecomb</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.servicecomb.pack</groupId>
       <artifactId>omega-format</artifactId>
     </dependency>
     <dependency>

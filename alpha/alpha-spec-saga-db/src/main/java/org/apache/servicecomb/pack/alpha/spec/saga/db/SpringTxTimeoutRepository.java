@@ -19,7 +19,7 @@ package org.apache.servicecomb.pack.alpha.spec.saga.db;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.apache.servicecomb.pack.alpha.core.TaskStatus;
 import org.apache.servicecomb.pack.alpha.core.TxTimeout;
 import org.apache.servicecomb.pack.alpha.core.TxTimeoutRepository;

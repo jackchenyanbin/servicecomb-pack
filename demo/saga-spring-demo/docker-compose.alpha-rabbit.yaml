@@ -39,7 +39,7 @@ services:
 
 
   elasticsearch:
-    image: elasticsearch:6.6.2
+    image: elasticsearch:7.17.26
     hostname: elasticsearch
     container_name: elasticsearch
     environment:
@@ -82,30 +82,28 @@ services:
     environment:
       - JAVA_OPTS=-Dspring.profiles.active=mysql -Dspring.datasource.username=saga
         -Dspring.datasource.password=password -Dspring.datasource.url=jdbc:mysql://mysql.servicecomb.io:3306/saga?useSSL=false
+        -Dspring.cloud.function.definition=serviceCombPackConsumer
         -Dspring.cloud.stream.instance-index=0
         -Dspring.cloud.stream.instance-count=1
         -Dspring.cloud.stream.binders.defaultRabbit.type=rabbit
         -Dspring.cloud.stream.bindings.service-comb-pack-producer.producer.partition-count=1
         -Dspring.cloud.stream.bindings.service-comb-pack-producer.producer.partition-key-expression=headers['partitionKey']
-        -Dspring.cloud.stream.bindings.service-comb-pack-consumer.group=group-pack
-        -DDspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.virtual-host=servicecomb-pack
-        -DDspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.host=rabbitmq.servicecomb.io
-        -Dspring.cloud.stream.bindings.service-comb-pack-consumer.content-type=application/json
-        -Dspring.cloud.stream.bindings.service-comb-pack-consumer.destination=exchange-service-comb-pack
-        -Dspring.cloud.stream.bindings.service-comb-pack-consumer.consumer.partitioned=true
+        -Dspring.cloud.stream.bindings.serviceCombPackConsumer-in-0.group=group-pack
         -Dspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.virtual-host=servicecomb-pack
         -Dspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.host=rabbitmq.servicecomb.io
+        -Dspring.cloud.stream.bindings.serviceCombPackConsumer-in-0.content-type=application/json
+        -Dspring.cloud.stream.bindings.serviceCombPackConsumer-in-0.destination=exchange-service-comb-pack
+        -Dspring.cloud.stream.bindings.serviceCombPackConsumer-in-0.consumer.partitioned=true
         -Dspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.username=servicecomb-pack
         -Dspring.cloud.stream.binders.defaultRabbit.environment.spring.rabbitmq.password=H123213PWD
         -Dspring.cloud.stream.bindings.service-comb-pack-producer.destination=exchange-service-comb-pack
         -Dspring.cloud.stream.bindings.service-comb-pack-producer.content-type=application/json
-        -Dspring.data.elasticsearch.cluster-name=docker-cluster
-        -Dspring.data.elasticsearch.cluster-nodes=elasticsearch.servicecomb.io:9300
+        -Dspring.elasticsearch.uris=http://elasticsearch.servicecomb.io:9200
         -DakkaConfig.akka-persistence-redis.redis.host=redis.servicecomb.io
         -DakkaConfig.akka-persistence-redis.redis.port=6379
         -Dalpha.feature.akka.enabled=true
         -Dalpha.feature.akka.channel.type=rabbit
-        -Dlogging.level.org.apache.servicecomb.pack.alpha.fsm.channel.rabbit.RabbitMessagePublisher=debug
+        -Dlogging.level.org.apache.servicecomb.pack.alpha.spec.saga.akka.channel.rabbit.RabbitMessagePublisher=debug
       - WAIT_FOR_SERVICES=mysql.servicecomb.io:3306:150
     depends_on:
       - database

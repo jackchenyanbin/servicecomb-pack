@@ -15,9 +15,10 @@
  * limitations under the License.
  */
 
-CREATE TABLE IF NOT EXISTS `User` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `username` varchar(36) NOT NULL,
-  `email` varchar(36) NOT NULL,
-  PRIMARY KEY (`id`)
-) DEFAULT CHARSET=utf8;
+CREATE SEQUENCE IF NOT EXISTS user_seq START WITH 1;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY,
+  username VARCHAR(36) NOT NULL,
+  email VARCHAR(36) NOT NULL
+);

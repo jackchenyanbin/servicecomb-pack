@@ -71,8 +71,8 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>javax.persistence</groupId>
-      <artifactId>javax.persistence-api</artifactId>
+      <groupId>jakarta.persistence</groupId>
+      <artifactId>jakarta.persistence-api</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -93,11 +93,6 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.codehaus.groovy</groupId>
-      <artifactId>groovy-all</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -225,7 +220,7 @@
                   jdbc:postgresql://${docker.hostname}:${postgres.port}/saga?useSSL=false
                 </spring.datasource.url>
               </systemPropertyVariables>
-              <argLine>${jacoco.failsafe.argLine}</argLine>
+              <argLine>${jacoco.failsafe.argLine} ${jdk17.add.opens}</argLine>
             </configuration>
             <executions>
               <execution>

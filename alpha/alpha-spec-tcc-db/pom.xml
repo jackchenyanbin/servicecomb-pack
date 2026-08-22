@@ -60,8 +60,8 @@
 
     <!-- Fix JDK8 javadoc tool fails to process the sources (if any of them are annotated with @Transactional) -->
     <dependency>
-      <groupId>javax.interceptor</groupId>
-      <artifactId>javax.interceptor-api</artifactId>
+      <groupId>jakarta.interceptor</groupId>
+      <artifactId>jakarta.interceptor-api</artifactId>
     </dependency>
   </dependencies>
 </project>

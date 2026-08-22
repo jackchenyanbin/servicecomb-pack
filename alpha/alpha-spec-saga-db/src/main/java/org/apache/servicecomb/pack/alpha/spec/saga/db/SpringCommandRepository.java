@@ -21,7 +21,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.apache.servicecomb.pack.alpha.core.Command;
 import org.apache.servicecomb.pack.alpha.core.CommandRepository;
 import org.apache.servicecomb.pack.alpha.core.TaskStatus;

@@ -20,20 +20,21 @@ package org.apache.servicecomb.pack.alpha.spec.saga.akka.channel.rabbit;
 import akka.actor.ActorRef;
 import akka.actor.ActorSystem;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.apache.servicecomb.pack.alpha.core.fsm.channel.ActorEventChannel;
+import org.apache.servicecomb.pack.alpha.core.fsm.event.base.BaseEvent;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.metrics.MetricsService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.cloud.stream.annotation.EnableBinding;
 import org.springframework.cloud.stream.config.BindingProperties;
 import org.springframework.cloud.stream.config.BindingServiceProperties;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
-@EnableBinding({RabbitMessageChannel.class})
 @Configuration
 @EnableConfigurationProperties(BindingServiceProperties.class)
 @ConditionalOnProperty(value = "alpha.spec.saga.akka.channel.name", havingValue = "rabbit")
@@ -42,11 +43,11 @@ public class RabbitChannelAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean()
-    public RabbitMessagePublisher rabbitMessagePublisher(BindingServiceProperties bindingServiceProperties, RabbitMessageChannel producerMessage) {
+    public RabbitMessagePublisher rabbitMessagePublisher(BindingServiceProperties bindingServiceProperties, StreamBridge streamBridge) {
         Map<String, BindingProperties> bindings = bindingServiceProperties.getBindings();
         // partitionCount must consistent with alpha server because of alpha server contains the consumer
         int partitionCount = bindings.get(RabbitMessageChannel.SERVICE_COMB_PACK_PRODUCER).getProducer().getPartitionCount();
-        RabbitMessagePublisher messagePublisher = new RabbitMessagePublisher(partitionCount, producerMessage);
+        RabbitMessagePublisher messagePublisher = new RabbitMessagePublisher(partitionCount, streamBridge);
         return messagePublisher;
     }
 
@@ -55,6 +56,11 @@ public class RabbitChannelAutoConfiguration {
                                                     @Qualifier("sagaShardRegionActor") ActorRef sagaShardRegionActor,
                                                     MetricsService metricsService) {
         return new RabbitSagaEventConsumer(actorSystem, sagaShardRegionActor, metricsService);
+    }
+
+    @Bean
+    public Consumer<BaseEvent> serviceCombPackConsumer(RabbitSagaEventConsumer rabbitSagaEventConsumer) {
+        return rabbitSagaEventConsumer::receive;
     }
 
     @Bean

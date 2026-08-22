@@ -17,7 +17,7 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import javax.transaction.TransactionalException;
+import jakarta.transaction.TransactionalException;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 
 public class SagaStartAnnotationProcessor {

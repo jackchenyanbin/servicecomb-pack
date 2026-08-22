@@ -19,7 +19,7 @@ package org.apache.servicecomb.pack.alpha.spec.saga.akka.channel.redis;
 import akka.actor.ActorRef;
 import akka.actor.ActorSystem;
 import java.lang.invoke.MethodHandles;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import org.apache.servicecomb.pack.alpha.core.NodeStatus;
 import org.apache.servicecomb.pack.alpha.core.fsm.channel.ActorEventChannel;
 import org.apache.servicecomb.pack.alpha.core.fsm.channel.MessagePublisher;

@@ -32,8 +32,9 @@ alpha:
           type: elasticsearch
 
 spring:
-  datasource:
-    initialization-mode: always
+  sql:
+    init:
+      mode: always
   main:
     allow-bean-definition-overriding: true
   cloud:
@@ -107,7 +108,9 @@ management:
 
 ---
 spring:
-  profiles: ssl
+  config:
+    activate:
+      on-profile: ssl
 alpha:
   server:
     ssl:
@@ -119,13 +122,17 @@ alpha:
 
 ---
 spring:
-  profiles: prd
+  config:
+    activate:
+      on-profile: prd
   datasource:
     username: saga
     password: password
     url: jdbc:postgresql://postgresql.servicecomb.io:5432/saga?useSSL=false
-    platform: postgresql
-    continue-on-error: false
+  sql:
+    init:
+      platform: postgresql
+      continue-on-error: false
   jpa:
     properties:
       eclipselink:
@@ -133,13 +140,17 @@ spring:
 
 ---
 spring:
-  profiles: mysql
+  config:
+    activate:
+      on-profile: mysql
   datasource:
     username: saga
     password: password
     url: jdbc:mysql://mysql.servicecomb.io:3306/saga?useSSL=false
-    platform: mysql
-    continue-on-error: false
+  sql:
+    init:
+      platform: mysql
+      continue-on-error: false
   jpa:
     properties:
       eclipselink:
@@ -147,7 +158,9 @@ spring:
 
 ---
 spring:
-  profiles: cluster
+  config:
+    activate:
+      on-profile: cluster
 
 alpha:
   feature:

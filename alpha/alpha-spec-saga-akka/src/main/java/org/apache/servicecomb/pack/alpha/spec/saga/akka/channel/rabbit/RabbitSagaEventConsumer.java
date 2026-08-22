@@ -30,7 +30,6 @@ import org.apache.servicecomb.pack.alpha.spec.saga.akka.channel.AbstractEventCon
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.metrics.MetricsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.stream.annotation.StreamListener;
 import scala.concurrent.Await;
 import scala.concurrent.Future;
 import scala.concurrent.duration.Duration;
@@ -43,7 +42,6 @@ public class RabbitSagaEventConsumer extends AbstractEventConsumer {
 
     }
 
-    @StreamListener(RabbitMessageChannel.SERVICE_COMB_PACK_CONSUMER)
     public void receive(BaseEvent baseEvent) {
         sendSagaActor(baseEvent);
     }

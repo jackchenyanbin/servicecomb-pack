@@ -39,8 +39,8 @@ import org.jboss.byteman.agent.submit.Submit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import cucumber.api.DataTable;
-import cucumber.api.java8.En;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java8.En;
 
 public class StepDefSupport implements En {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -74,10 +74,27 @@ public class StepDefSupport implements En {
 
     LOG.info("Retrieved data {} from service", actualMaps);
     if (checkOrder) {
-      dataTable.diff(DataTable.create(actualMaps));
+      dataTable.diff(toDataTable(actualMaps));
     } else {
-      dataTable.unorderedDiff(DataTable.create(actualMaps));
+      dataTable.unorderedDiff(toDataTable(actualMaps));
     }
+  }
+
+  private static DataTable toDataTable(List<Map<String, String>> maps) {
+    List<List<String>> rawTable = new ArrayList<>();
+    if (maps.isEmpty()) {
+      return DataTable.create(rawTable);
+    }
+    List<String> header = new ArrayList<>(maps.get(0).keySet());
+    rawTable.add(header);
+    for (Map<String, String> map : maps) {
+      List<String> row = new ArrayList<>();
+      for (String key : header) {
+        row.add(map.get(key));
+      }
+      rawTable.add(row);
+    }
+    return DataTable.create(rawTable);
   }
 
   @SuppressWarnings("unchecked")

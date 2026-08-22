@@ -18,9 +18,9 @@
 package org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.provider.jdbc.jpa;
 
 import java.util.Date;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "master_lock")

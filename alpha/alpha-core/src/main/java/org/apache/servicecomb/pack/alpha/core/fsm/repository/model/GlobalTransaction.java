@@ -26,8 +26,10 @@ import java.util.Map;
 import org.apache.servicecomb.pack.alpha.core.fsm.SuspendedType;
 import org.apache.servicecomb.pack.alpha.core.fsm.TransactionType;
 import org.apache.servicecomb.pack.alpha.core.fsm.event.base.BaseEvent;
+import org.springframework.data.annotation.Id;
 
 public class GlobalTransaction {
+  @Id
   private String globalTxId;
   private TransactionType type;
   private String serviceName;

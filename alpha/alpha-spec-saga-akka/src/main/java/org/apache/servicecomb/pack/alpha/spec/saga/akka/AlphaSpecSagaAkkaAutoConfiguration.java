@@ -20,12 +20,11 @@ package org.apache.servicecomb.pack.alpha.spec.saga.akka;
 import akka.actor.ActorRef;
 import akka.actor.ActorSystem;
 import akka.actor.Props;
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.typesafe.config.Config;
 import com.typesafe.config.ConfigFactory;
 import java.lang.invoke.MethodHandles;
-import java.util.Arrays;
 import java.util.Map;
-import org.apache.http.HttpHost;
 import org.apache.servicecomb.pack.alpha.core.OmegaCallback;
 import org.apache.servicecomb.pack.alpha.core.fsm.channel.ActorEventChannel;
 import org.apache.servicecomb.pack.alpha.core.metrics.AlphaMetricsEndpoint;
@@ -50,20 +49,21 @@ import org.apache.servicecomb.pack.alpha.spec.saga.akka.spring.integration.akka.
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.test.FsmSagaDataController;
 import org.apache.servicecomb.pack.common.AlphaMetaKeys;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
-import org.elasticsearch.client.RestClient;
-import org.elasticsearch.client.RestClientBuilder;
-import org.elasticsearch.client.RestHighLevelClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.client.ClientConfiguration;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchClients;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 
 @Configuration
 @ImportAutoConfiguration({SpecSagaAkkaProperties.class})
@@ -110,26 +110,25 @@ public class AlphaSpecSagaAkkaAutoConfiguration {
   }
 
   @Bean
-  public ElasticsearchRestTemplate elasticsearchRestTemplate(
+  public ElasticsearchOperations elasticsearchTemplate(
       SpecSagaAkkaProperties specSagaAkkaProperties) {
-    HttpHost[] hosts = Arrays.stream(
-            specSagaAkkaProperties.getRepository().getElasticsearch().getUris()
-                .split(","))
-        .map(uri -> HttpHost.create(uri))
-        .toArray(HttpHost[]::new);
-    RestClientBuilder builder = RestClient.builder(hosts);
-    RestHighLevelClient client = new RestHighLevelClient(builder);
-    return new ElasticsearchRestTemplate(client);
+    String[] hosts = specSagaAkkaProperties.getRepository().getElasticsearch().getUris()
+        .split(",");
+    ClientConfiguration clientConfiguration = ClientConfiguration.builder()
+        .connectedTo(hosts)
+        .build();
+    ElasticsearchClient client = ElasticsearchClients.createImperative(clientConfiguration);
+    return new ElasticsearchTemplate(client);
   }
 
   @Bean
   public TransactionRepository transactionRepository(
       SpecSagaAkkaProperties specSagaAkkaProperties,
-      ElasticsearchRestTemplate elasticsearchRestTemplate,
+      ElasticsearchOperations elasticsearchTemplate,
       MetricsService metricsService) {
     if (specSagaAkkaProperties.getRepository().getName().equals("elasticsearch")) {
       return new ElasticsearchTransactionRepository(specSagaAkkaProperties.getRepository()
-          .getElasticsearch(), elasticsearchRestTemplate, metricsService);
+          .getElasticsearch(), elasticsearchTemplate, metricsService);
     } else {
       return new NoneTransactionRepository();
     }
@@ -184,6 +183,7 @@ public class AlphaSpecSagaAkkaAutoConfiguration {
   }
 
   @Bean
+  @ConditionalOnMissingBean
   SagaAkkaAPIv1Controller apIv1Controller() {
     return new SagaAkkaAPIv1Controller();
   }

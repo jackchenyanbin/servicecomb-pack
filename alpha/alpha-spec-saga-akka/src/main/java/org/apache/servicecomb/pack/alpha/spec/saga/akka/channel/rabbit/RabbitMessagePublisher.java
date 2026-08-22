@@ -22,6 +22,7 @@ import org.apache.servicecomb.pack.alpha.core.fsm.channel.MessagePublisher;
 import org.apache.servicecomb.pack.alpha.core.fsm.event.base.BaseEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.integration.support.MessageBuilder;
 
 public class RabbitMessagePublisher implements MessagePublisher<BaseEvent> {
@@ -29,13 +30,13 @@ public class RabbitMessagePublisher implements MessagePublisher<BaseEvent> {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
 
-    private RabbitMessageChannel producerMessage;
+    private StreamBridge streamBridge;
     private int partitionCount;
 
-    public RabbitMessagePublisher(int partitionCount, RabbitMessageChannel producerMessage) {
+    public RabbitMessagePublisher(int partitionCount, StreamBridge streamBridge) {
 
         this.partitionCount = partitionCount;
-        this.producerMessage = producerMessage;
+        this.streamBridge = streamBridge;
 
     }
 
@@ -48,7 +49,8 @@ public class RabbitMessagePublisher implements MessagePublisher<BaseEvent> {
             LOG.debug("send message [{}] to [{}]", data, partitionIndex);
         }
         // the headerName must consistent with partition key expression of spring cloud stream
-        producerMessage.messageChannel().send(MessageBuilder.withPayload(data).setHeader("partitionKey", partitionIndex).build());
+        streamBridge.send(RabbitMessageChannel.SERVICE_COMB_PACK_PRODUCER,
+            MessageBuilder.withPayload(data).setHeader("partitionKey", partitionIndex).build());
 
     }
 }

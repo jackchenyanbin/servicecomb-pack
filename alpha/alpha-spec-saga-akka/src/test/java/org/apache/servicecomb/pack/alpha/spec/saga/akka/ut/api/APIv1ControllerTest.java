@@ -55,7 +55,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -80,7 +80,7 @@ public class APIv1ControllerTest {
   NodeStatus nodeStatus;
 
   @Autowired
-  ElasticsearchRestTemplate template;
+  ElasticsearchOperations template;
 
   @Autowired
   TransactionRepository transactionRepository;

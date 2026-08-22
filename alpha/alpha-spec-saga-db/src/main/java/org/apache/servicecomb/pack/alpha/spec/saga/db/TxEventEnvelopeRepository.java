@@ -17,17 +17,22 @@
 
 package org.apache.servicecomb.pack.alpha.spec.saga.db;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.apache.servicecomb.pack.alpha.core.TxEvent;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TxEventEnvelopeRepository extends CrudRepository<TxEvent, Long> {
+public interface TxEventEnvelopeRepository extends JpaRepository<TxEvent, Long> {
   List<TxEvent> findByGlobalTxId(String globalTxId);
+
+  @Query("SELECT DISTINCT t.globalTxId FROM TxEvent t "
+      + "WHERE t.type = 'SagaEndedEvent' AND t.creationTime < ?1")
+  List<String> findEndedGlobalTxIdsBefore(Date cutoff, Pageable pageable);
 
   @Query("SELECT t FROM TxEvent t "
       + "WHERE t.type = 'TxAbortedEvent' AND NOT EXISTS( "

@@ -16,7 +16,7 @@
  */
 package org.apache.servicecomb.pack.omega.transaction.tcc;
 
-import javax.transaction.TransactionalException;
+import jakarta.transaction.TransactionalException;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;

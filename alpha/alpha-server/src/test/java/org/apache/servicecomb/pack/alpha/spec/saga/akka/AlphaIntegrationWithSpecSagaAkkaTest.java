@@ -47,7 +47,7 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
@@ -81,7 +81,7 @@ public class AlphaIntegrationWithSpecSagaAkkaTest {
   private Map<String, Map<String, OmegaCallback>> omegaCallbacks;
 
   @MockBean
-  ElasticsearchRestTemplate elasticsearchRestTemplate;
+  ElasticsearchOperations elasticsearchRestTemplate;
 
   @BeforeClass
   public static void beforeClass() {

@@ -20,13 +20,13 @@ package org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface GlobalTxEventRepository extends CrudRepository<GlobalTxEvent, Long> {
+public interface GlobalTxEventRepository extends JpaRepository<GlobalTxEvent, Long> {
 
   @Query(value = "SELECT t FROM GlobalTxEvent AS t WHERE t.globalTxId = ?1")
   Optional<List<GlobalTxEvent>> findByGlobalTxId(String globalTxId);

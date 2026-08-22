@@ -36,65 +36,54 @@
     <zstd-jni.version>1.5.2-2</zstd-jni.version>
     <lz4-java.version>1.8.0</lz4-java.version>
     <!-- logging -->
-    <log4j.version>2.17.1</log4j.version>
+    <log4j.version>2.23.1</log4j.version>
     <commons-logging.version>1.2</commons-logging.version>
-    <jboss-logging.version>3.3.2.Final</jboss-logging.version>
-    <slf4j.version>1.7.25</slf4j.version>
+    <jboss-logging.version>3.5.3.Final</jboss-logging.version>
 
     <!-- spring.io -->
-    <spring.boot.version>2.3.12.RELEASE</spring.boot.version>
-    <spring.cloud.version>Hoxton.SR12</spring.cloud.version>
-    <spring.cloud.starter.netflix.eureka.client.version>2.2.10.RELEASE</spring.cloud.starter.netflix.eureka.client.version>
-    <spring.cloud.starter.consul.discovery.version>2.2.8.RELEASE</spring.cloud.starter.consul.discovery.version>
-    <spring.cloud.starter.zookeeper.discovery.version>2.2.5.RELEASE</spring.cloud.starter.zookeeper.discovery.version>
-    <spring.cloud.starter.alibaba.nacos.discovery.version>2.2.6.RELEASE</spring.cloud.starter.alibaba.nacos.discovery.version>
-    <spring.cloud.stream.version>3.0.13.RELEASE</spring.cloud.stream.version>
-    <spring.cloud.function.version>3.1.7</spring.cloud.function.version>
-
-    <!-- specify the spring-framework version for cve-2022-22965 -->
-    <spring-framework.version>5.2.20.RELEASE</spring-framework.version>
+    <spring.boot.version>3.3.13</spring.boot.version>
+    <spring.cloud.version>2023.0.5</spring.cloud.version>
+    <spring.cloud.alibaba.version>2023.0.3.2</spring.cloud.alibaba.version>
 
     <!-- akka fsm -->
-    <akka.version>2.5.32</akka.version>
-    <alpakka.version>1.0.5</alpakka.version>
+    <akka.version>2.6.21</akka.version>
+    <alpakka.version>2.1.1</alpakka.version>
     <leveldbjni-all.version>1.8</leveldbjni-all.version>
     <akka-persistence-redis.version>0.4.2</akka-persistence-redis.version>
 
     <!-- grpc netty -->
-    <grpc.version>1.44.1</grpc.version>
-    <netty.boringssl.version>2.0.48.Final</netty.boringssl.version>
-    <netty.version>4.1.74.Final</netty.version>
+    <grpc.version>1.61.1</grpc.version>
+    <netty.boringssl.version>2.0.61.Final</netty.boringssl.version>
+    <netty.version>4.1.107.Final</netty.version>
 
     <!-- json -->
-    <jackson.version>2.13.1</jackson.version>
-    <gson.version>2.8.4</gson.version>
+    <jackson.version>2.17.2</jackson.version>
+    <gson.version>2.10.1</gson.version>
 
-    <disruptor.version>3.3.7</disruptor.version>
-    <dubbo.version>2.6.12</dubbo.version>
-    <findbugs.jsr305.version>3.0.1</findbugs.jsr305.version>
-    <guava.version>20.0</guava.version>
-    <asm.version>5.0.4</asm.version>
-    <classmate.version>1.3.4</classmate.version>
-    <objenesis.version>2.6</objenesis.version>
-    <java.chassis.version>1.2.1</java.chassis.version>
+    <disruptor.version>3.4.4</disruptor.version>
+    <dubbo.version>3.2.16</dubbo.version>
+    <findbugs.jsr305.version>3.0.2</findbugs.jsr305.version>
+    <guava.version>32.1.3-jre</guava.version>
+    <asm.version>9.6</asm.version>
+    <classmate.version>1.5.1</classmate.version>
+    <objenesis.version>3.3</objenesis.version>
     <kryo.version>4.0.1</kryo.version>
-    <javax.transaction.version>1.2</javax.transaction.version>
-    <javax.activation.version>1.1.1</javax.activation.version>
-    <eclipse.link.version>2.7.1</eclipse.link.version>
-    <jaxb.version>2.3.0</jaxb.version>
+    <jakarta.transaction.version>2.0.1</jakarta.transaction.version>
+    <jakarta.activation.version>2.1.3</jakarta.activation.version>
+    <eclipse.link.version>4.0.2</eclipse.link.version>
+    <jaxb.version>4.0.5</jaxb.version>
     <tomcat-annotations-api.version>6.0.53</tomcat-annotations-api.version>
-    <zookeeper.version>3.6.2</zookeeper.version>
-    <hystrix.version>1.5.12</hystrix.version>
-    <openfeign.version>9.5.1</openfeign.version>
-    <commons-io.version>2.7</commons-io.version>
-    <aspectjweaver.version>1.8.10</aspectjweaver.version>
-    <javax.persistence-api.version>2.2</javax.persistence-api.version>
-    <javax.interceptor-api.version>1.2</javax.interceptor-api.version>
-    <commons-lang3.version>3.6</commons-lang3.version>
-    <protobuf-java.version>3.19.2</protobuf-java.version>
+    <zookeeper.version>3.8.4</zookeeper.version>
+    <openfeign.version>13.2.1</openfeign.version>
+    <commons-io.version>2.15.1</commons-io.version>
+    <aspectjweaver.version>1.9.21.2</aspectjweaver.version>
+    <jakarta.persistence-api.version>3.1.0</jakarta.persistence-api.version>
+    <jakarta.interceptor-api.version>2.1.0</jakarta.interceptor-api.version>
+    <commons-lang3.version>3.14.0</commons-lang3.version>
+    <protobuf-java.version>3.25.3</protobuf-java.version>
 
     <!-- alpha ui -->
-    <webjars-locator-core.version>0.45</webjars-locator-core.version>
+    <webjars-locator-core.version>0.55</webjars-locator-core.version>
     <org.webjars.bootstrap.version>4.3.1</org.webjars.bootstrap.version>
     <org.webjars.jquery.version>3.4.1</org.webjars.jquery.version>
     <org.webjars.jquery-easing.version>1.4.1</org.webjars.jquery-easing.version>
@@ -105,29 +94,21 @@
     <org.webjars.stomp-websocket.version>2.3.3</org.webjars.stomp-websocket.version>
 
     <!-- test -->
-    <byteman.version>4.0.1</byteman.version>
-    <mockito.version>2.23.4</mockito.version>
-    <cucumber.version>2.3.1</cucumber.version>
-    <scalatest_2.12.version>3.0.4</scalatest_2.12.version>
-    <junit.version>4.13.1</junit.version>
-    <hamcrest.version>1.3</hamcrest.version>
-    <awaitility.version>3.0.0</awaitility.version>
+    <byteman.version>4.0.22</byteman.version>
+    <cucumber.version>7.18.0</cucumber.version>
+    <scalatest_2.12.version>3.2.18</scalatest_2.12.version>
+    <junit.version>4.13.2</junit.version>
+    <junit-vintage-engine.version>5.10.2</junit-vintage-engine.version>
+    <hamcrest.version>2.2</hamcrest.version>
+    <awaitility.version>4.2.0</awaitility.version>
     <unit-scaffolding.version>1.0.0</unit-scaffolding.version>
-    <wiremock-standalone.version>2.6.0</wiremock-standalone.version>
-    <rest-assured.version>3.0.3</rest-assured.version>
-    <groovy.version>2.4.9</groovy.version>
+    <wiremock-standalone.version>3.9.1</wiremock-standalone.version>
+    <rest-assured.version>5.4.0</rest-assured.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
       <!-- import dependencies -->
-      <dependency>
-        <groupId>org.springframework</groupId>
-        <artifactId>spring-framework-bom</artifactId>
-        <version>${spring-framework.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
@@ -143,9 +124,9 @@
         <scope>import</scope>
       </dependency>
       <dependency>
-        <groupId>org.apache.servicecomb</groupId>
-        <artifactId>java-chassis-dependencies</artifactId>
-        <version>${java.chassis.version}</version>
+        <groupId>com.alibaba.cloud</groupId>
+        <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+        <version>${spring.cloud.alibaba.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -155,48 +136,6 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-amqp</artifactId>
         <version>${spring.boot.version}</version>
-      </dependency>
-
-      <!-- spring cloud -->
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-stream</artifactId>
-        <version>${spring.cloud.stream.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-stream-binder-rabbit</artifactId>
-        <version>${spring.cloud.stream.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-function-context</artifactId>
-        <version>${spring.cloud.function.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-function-core</artifactId>
-        <version>${spring.cloud.function.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-starter-consul-discovery</artifactId>
-        <version>${spring.cloud.starter.consul.discovery.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-        <version>${spring.cloud.starter.netflix.eureka.client.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-starter-zookeeper-discovery</artifactId>
-        <version>${spring.cloud.starter.zookeeper.discovery.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>com.alibaba.cloud</groupId>
-        <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-        <version>${spring.cloud.starter.alibaba.nacos.discovery.version}</version>
       </dependency>
 
       <!-- Zstd JNI -->
@@ -214,11 +153,6 @@
       </dependency>
 
       <!-- servicecomb -->
-      <dependency>
-        <groupId>org.apache.servicecomb</groupId>
-        <artifactId>java-chassis-core</artifactId>
-        <version>${java.chassis.version}</version>
-      </dependency>
       <dependency>
         <groupId>org.apache.servicecomb.pack</groupId>
         <artifactId>omega-transport-feign</artifactId>
@@ -252,11 +186,6 @@
       <dependency>
         <groupId>org.apache.servicecomb.pack</groupId>
         <artifactId>omega-transport-dubbo</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.servicecomb.pack</groupId>
-        <artifactId>omega-transport-servicecomb</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -354,13 +283,6 @@
         <artifactId>pack-common</artifactId>
         <version>${project.version}</version>
       </dependency>
-      <!-- TODO rename this artifact -->
-      <dependency>
-        <groupId>org.apache.servicecomb.pack</groupId>
-        <artifactId>alpha-persistence-jpa</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-
       <!-- alpha ui -->
       <dependency>
         <groupId>org.webjars</groupId>
@@ -523,13 +445,8 @@
 
       <!-- logging -->
       <dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-api</artifactId>
-        <version>${slf4j.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.apache.logging.log4j</groupId>
-        <artifactId>log4j-slf4j-impl</artifactId>
+        <artifactId>log4j-slf4j2-impl</artifactId>
         <version>${log4j.version}</version>
       </dependency>
       <dependency>
@@ -602,6 +519,21 @@
       <dependency>
         <groupId>com.typesafe.akka</groupId>
         <artifactId>akka-slf4j_2.12</artifactId>
+        <version>${akka.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.typesafe.akka</groupId>
+        <artifactId>akka-stream_2.12</artifactId>
+        <version>${akka.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.typesafe.akka</groupId>
+        <artifactId>akka-protobuf-v3_2.12</artifactId>
+        <version>${akka.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.typesafe.akka</groupId>
+        <artifactId>akka-persistence-query_2.12</artifactId>
         <version>${akka.version}</version>
       </dependency>
 
@@ -683,7 +615,7 @@
         <version>${commons-io.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.alibaba</groupId>
+        <groupId>org.apache.dubbo</groupId>
         <artifactId>dubbo</artifactId>
         <version>${dubbo.version}</version>
       </dependency>
@@ -703,19 +635,19 @@
         <version>${kryo.version}</version>
       </dependency>
       <dependency>
-        <groupId>javax.transaction</groupId>
-        <artifactId>javax.transaction-api</artifactId>
-        <version>${javax.transaction.version}</version>
+        <groupId>jakarta.transaction</groupId>
+        <artifactId>jakarta.transaction-api</artifactId>
+        <version>${jakarta.transaction.version}</version>
       </dependency>
       <dependency>
-        <groupId>javax.persistence</groupId>
-        <artifactId>javax.persistence-api</artifactId>
-        <version>${javax.persistence-api.version}</version>
+        <groupId>jakarta.persistence</groupId>
+        <artifactId>jakarta.persistence-api</artifactId>
+        <version>${jakarta.persistence-api.version}</version>
       </dependency>
       <dependency>
-        <groupId>javax.interceptor</groupId>
-        <artifactId>javax.interceptor-api</artifactId>
-        <version>${javax.interceptor-api.version}</version>
+        <groupId>jakarta.interceptor</groupId>
+        <artifactId>jakarta.interceptor-api</artifactId>
+        <version>${jakarta.interceptor-api.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.tomcat</groupId>
@@ -733,9 +665,9 @@
         <version>${commons-lang3.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.netflix.hystrix</groupId>
-        <artifactId>hystrix-core</artifactId>
-        <version>${hystrix.version}</version>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
+        <version>8.3.0</version>
       </dependency>
       <dependency>
         <groupId>org.apache.maven.plugins</groupId>
@@ -775,15 +707,21 @@
         <scope>test</scope>
       </dependency>
       <dependency>
+        <groupId>org.junit.vintage</groupId>
+        <artifactId>junit-vintage-engine</artifactId>
+        <version>${junit-vintage-engine.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
         <groupId>org.hamcrest</groupId>
-        <artifactId>hamcrest-all</artifactId>
+        <artifactId>hamcrest</artifactId>
         <version>${hamcrest.version}</version>
         <scope>test</scope>
       </dependency>
       <dependency>
         <groupId>org.mockito</groupId>
         <artifactId>mockito-core</artifactId>
-        <version>${mockito.version}</version>
+        <version>5.11.0</version>
         <scope>test</scope>
       </dependency>
       <dependency>
@@ -799,21 +737,21 @@
         <scope>test</scope>
       </dependency>
       <dependency>
-        <groupId>com.github.tomakehurst</groupId>
+        <groupId>org.wiremock</groupId>
         <artifactId>wiremock-standalone</artifactId>
         <version>${wiremock-standalone.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.codehaus.groovy</groupId>
-        <artifactId>groovy-all</artifactId>
-        <version>${groovy.version}</version>
         <scope>test</scope>
       </dependency>
       <dependency>
         <groupId>io.rest-assured</groupId>
         <artifactId>rest-assured</artifactId>
         <version>${rest-assured.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.cucumber</groupId>
+        <artifactId>cucumber-java</artifactId>
+        <version>${cucumber.version}</version>
         <scope>test</scope>
       </dependency>
       <dependency>

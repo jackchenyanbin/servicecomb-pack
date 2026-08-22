@@ -35,4 +35,6 @@ wait_for_services() {
 
 wait_for_services
 
-exec java $JAVA_OPTS -jar /maven/saga/${project.artifactId}-${project.version}-exec.jar
+JAVA_OPENS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED"
+
+exec java $JAVA_OPTS $JAVA_OPENS -jar /maven/saga/${project.artifactId}-${project.version}-exec.jar

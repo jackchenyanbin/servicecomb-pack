@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS TxEvent (
 
 CREATE INDEX IF NOT EXISTS saga_events_index ON TxEvent (surrogateId, globalTxId, localTxId, type, expiryTime);
 CREATE INDEX IF NOT EXISTS saga_global_tx_index ON TxEvent (globalTxId);
+CREATE INDEX IF NOT EXISTS saga_events_archive_index ON TxEvent (type, creationTime);
 
 
 CREATE TABLE IF NOT EXISTS Command (
@@ -68,6 +69,61 @@ CREATE TABLE IF NOT EXISTS TxTimeout (
 );
 
 CREATE INDEX IF NOT EXISTS saga_timeouts_index ON TxTimeout (surrogateId, expiryTime, globalTxId, localTxId, status);
+CREATE INDEX IF NOT EXISTS saga_timeouts_expiry_index ON TxTimeout (status, expiryTime);
+
+
+CREATE TABLE IF NOT EXISTS TxEvent_backup (
+  surrogateId BIGINT PRIMARY KEY,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  creationTime timestamp(6) NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  type varchar(50) NOT NULL,
+  compensationMethod varchar(512) NOT NULL,
+  expiryTime timestamp(6) NOT NULL,
+  retryMethod varchar(512) NOT NULL,
+  retries int NOT NULL DEFAULT 0,
+  payloads bytea
+);
+
+CREATE INDEX IF NOT EXISTS saga_events_backup_index ON TxEvent_backup (globalTxId);
+
+
+CREATE TABLE IF NOT EXISTS Command_backup (
+  surrogateId BIGINT PRIMARY KEY,
+  eventId bigint NOT NULL,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  compensationMethod varchar(512) NOT NULL,
+  payloads bytea,
+  status varchar(12),
+  lastModified timestamp(6) NOT NULL,
+  version bigint NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS saga_commands_backup_index ON Command_backup (globalTxId);
+
+
+CREATE TABLE IF NOT EXISTS TxTimeout_backup (
+  surrogateId BIGINT PRIMARY KEY,
+  eventId bigint NOT NULL,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  type varchar(50) NOT NULL,
+  expiryTime TIMESTAMP NOT NULL,
+  status varchar(12),
+  version bigint NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS saga_timeouts_backup_index ON TxTimeout_backup (globalTxId);
 
 CREATE TABLE IF NOT EXISTS tcc_global_tx_event (
   surrogateId BIGSERIAL PRIMARY KEY,

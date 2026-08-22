@@ -20,9 +20,9 @@ package org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TccTxEventDBRepository extends CrudRepository<TccTxEvent, Long> {
+public interface TccTxEventDBRepository extends JpaRepository<TccTxEvent, Long> {
 
   @Query(value = "SELECT t FROM TccTxEvent AS t WHERE t.globalTxId = ?1")
   Optional<List<TccTxEvent>> findByGlobalTxId(String globalTxId);

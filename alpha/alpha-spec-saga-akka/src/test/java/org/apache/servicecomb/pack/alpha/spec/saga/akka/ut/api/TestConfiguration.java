@@ -27,7 +27,7 @@ import org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.TransactionRe
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 
 @Configuration
 public class TestConfiguration {
@@ -38,7 +38,7 @@ public class TestConfiguration {
   NodeStatus nodeStatus;
 
   @MockBean
-  ElasticsearchRestTemplate template;
+  ElasticsearchOperations template;
 
   @MockBean
   TransactionRepository transactionRepository;

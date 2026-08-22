@@ -19,14 +19,14 @@ package org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.provider.jdbc;
 
 import java.util.Date;
 import java.util.Optional;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.provider.jdbc.jpa.MasterLock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface MasterLockEntityRepository extends CrudRepository<MasterLock, String> {
+public interface MasterLockEntityRepository extends JpaRepository<MasterLock, String> {
 
   Optional<MasterLock> findMasterLockByServiceName(String serviceName);
 

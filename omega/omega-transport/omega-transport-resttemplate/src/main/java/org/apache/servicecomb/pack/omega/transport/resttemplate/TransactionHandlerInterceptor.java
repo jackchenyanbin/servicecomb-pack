@@ -25,8 +25,8 @@ import static org.apache.servicecomb.pack.omega.context.OmegaContext.LOCAL_TX_ID
 
 import java.lang.invoke.MethodHandles;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.slf4j.Logger;

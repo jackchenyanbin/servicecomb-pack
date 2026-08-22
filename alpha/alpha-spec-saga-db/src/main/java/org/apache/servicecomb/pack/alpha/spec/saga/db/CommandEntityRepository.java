@@ -18,16 +18,16 @@
 package org.apache.servicecomb.pack.alpha.spec.saga.db;
 
 import java.util.List;
-import javax.persistence.LockModeType;
-import javax.transaction.Transactional;
+import jakarta.persistence.LockModeType;
+import jakarta.transaction.Transactional;
 import org.apache.servicecomb.pack.alpha.core.Command;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface CommandEntityRepository extends CrudRepository<Command, Long> {
+public interface CommandEntityRepository extends JpaRepository<Command, Long> {
 
   @Transactional
   @Modifying(clearAutomatically = true)

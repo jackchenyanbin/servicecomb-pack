@@ -36,7 +36,7 @@ public class DubboDemoController {
   @Autowired
   private IServiceA serviceA;
 
-    @javax.annotation.Resource(name = "jdbcTemplate")
+    @jakarta.annotation.Resource(name = "jdbcTemplate")
     protected JdbcTemplate jdbcTemplate;
 
 

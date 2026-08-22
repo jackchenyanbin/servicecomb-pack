@@ -18,7 +18,7 @@
 package org.apache.servicecomb.pack.integration.tests.resttemplate;
 
 import org.apache.servicecomb.pack.alpha.core.Command;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-interface CommandEnvelopeRepository extends CrudRepository<Command, Long> {
+interface CommandEnvelopeRepository extends JpaRepository<Command, Long> {
 }

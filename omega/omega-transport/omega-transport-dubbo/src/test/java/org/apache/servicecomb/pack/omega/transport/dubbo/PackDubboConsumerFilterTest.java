@@ -24,7 +24,7 @@ import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.alibaba.dubbo.rpc.Invocation;
+import org.apache.dubbo.rpc.Invocation;
 
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertThat;

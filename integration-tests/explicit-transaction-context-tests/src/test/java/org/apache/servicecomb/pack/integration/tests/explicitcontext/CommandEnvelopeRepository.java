@@ -18,7 +18,7 @@
 package org.apache.servicecomb.pack.integration.tests.explicitcontext;
 
 import org.apache.servicecomb.pack.alpha.core.Command;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CommandEnvelopeRepository extends CrudRepository<Command, Long> {
+public interface CommandEnvelopeRepository extends JpaRepository<Command, Long> {
 }

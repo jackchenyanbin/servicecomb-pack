@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 public abstract class AbsService {
 
-  @javax.annotation.Resource(name = "jdbcTemplate")
+  @jakarta.annotation.Resource(name = "jdbcTemplate")
   protected JdbcTemplate jdbcTemplate;
 
   public abstract String getServiceName();

@@ -31,6 +31,7 @@ import org.apache.servicecomb.pack.alpha.core.api.APIv1;
 import org.apache.servicecomb.pack.alpha.core.metrics.AlphaMetricsEndpoint;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.api.SagaDbAPIv1Controller;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.api.SagaDbAPIv1Impl;
+import org.apache.servicecomb.pack.alpha.spec.saga.db.archive.TxEventArchiveService;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.ClusterLockService;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.provider.jdbc.LockProviderJdbcConfiguration;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.metrics.AlphaMetricsEndpointImpl;
@@ -45,12 +46,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @ImportAutoConfiguration({SpecSagaDbProperties.class, EclipseLinkJpaConfiguration.class,
@@ -121,6 +125,20 @@ public class AlphaSpecSagaDbAutoConfiguration {
   }
 
   @Bean
+  TxEventArchiveService txEventArchiveService(SpecSagaDbProperties specSagaDbProperties,
+      TxEventEnvelopeRepository eventRepo,
+      JdbcTemplate jdbcTemplate,
+      PlatformTransactionManager transactionManager,
+      NodeStatus nodeStatus) {
+    TxEventArchiveService archiveService = new TxEventArchiveService(
+        specSagaDbProperties.getArchive(), eventRepo, jdbcTemplate, transactionManager, nodeStatus);
+    if (specSagaDbProperties.getArchive().isEnabled()) {
+      archiveService.start();
+    }
+    return archiveService;
+  }
+
+  @Bean
   public MetricsService metricsService() {
     return new MetricsService();
   }
@@ -131,6 +149,7 @@ public class AlphaSpecSagaDbAutoConfiguration {
   }
 
   @Bean
+  @ConditionalOnMissingBean
   SagaDbAPIv1Controller apIv1Controller(){
     return new SagaDbAPIv1Controller();
   }

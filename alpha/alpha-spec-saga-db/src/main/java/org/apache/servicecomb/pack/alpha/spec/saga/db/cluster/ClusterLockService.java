@@ -25,7 +25,7 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import org.apache.servicecomb.pack.alpha.core.NodeStatus;
 import org.apache.servicecomb.pack.alpha.core.event.GrpcStartableStartedEvent;
 import org.apache.servicecomb.pack.alpha.spec.saga.db.cluster.provider.Lock;

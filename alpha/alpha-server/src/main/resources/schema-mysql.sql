@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS TxEvent (
   retryMethod varchar(512) DEFAULT NULL,
   PRIMARY KEY (surrogateId),
   INDEX saga_events_index (surrogateId, globalTxId, localTxId, type, expiryTime),
-  INDEX saga_global_tx_index (globalTxId)
+  INDEX saga_global_tx_index (globalTxId),
+  INDEX saga_events_archive_index (type, creationTime)
 ) DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS Command (
@@ -64,7 +65,59 @@ CREATE TABLE IF NOT EXISTS TxTimeout (
   status varchar(12),
   version bigint NOT NULL,
   PRIMARY KEY (surrogateId),
-  INDEX saga_timeouts_index (surrogateId, expiryTime, globalTxId, localTxId, status)
+  INDEX saga_timeouts_index (surrogateId, expiryTime, globalTxId, localTxId, status),
+  INDEX saga_timeouts_expiry_index (status, expiryTime)
+) DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS TxEvent_backup (
+  surrogateId bigint NOT NULL,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  creationTime datetime NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  type varchar(50) NOT NULL,
+  compensationMethod varchar(512) NOT NULL,
+  expiryTime datetime NOT NULL,
+  payloads blob,
+  retries int(11) NOT NULL DEFAULT '0',
+  retryMethod varchar(512) DEFAULT NULL,
+  PRIMARY KEY (surrogateId),
+  INDEX saga_events_backup_index (globalTxId)
+) DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS Command_backup (
+  surrogateId bigint NOT NULL,
+  eventId bigint NOT NULL,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  compensationMethod varchar(512) NOT NULL,
+  payloads blob,
+  status varchar(12),
+  lastModified datetime NOT NULL,
+  version bigint NOT NULL,
+  PRIMARY KEY (surrogateId),
+  INDEX saga_commands_backup_index (globalTxId)
+) DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS TxTimeout_backup (
+  surrogateId bigint NOT NULL,
+  eventId bigint NOT NULL,
+  serviceName varchar(36) NOT NULL,
+  instanceId varchar(36) NOT NULL,
+  globalTxId varchar(36) NOT NULL,
+  localTxId varchar(36) NOT NULL,
+  parentTxId varchar(36) DEFAULT NULL,
+  type varchar(50) NOT NULL,
+  expiryTime datetime NOT NULL,
+  status varchar(12),
+  version bigint NOT NULL,
+  PRIMARY KEY (surrogateId),
+  INDEX saga_timeouts_backup_index (globalTxId)
 ) DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS tcc_global_tx_event (

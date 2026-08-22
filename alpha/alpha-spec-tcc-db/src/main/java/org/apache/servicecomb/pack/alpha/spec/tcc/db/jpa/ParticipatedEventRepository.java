@@ -19,13 +19,13 @@ package org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa;
 
 import java.util.List;
 import java.util.Optional;
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface ParticipatedEventRepository extends CrudRepository<ParticipatedEvent, Long> {
+public interface ParticipatedEventRepository extends JpaRepository<ParticipatedEvent, Long> {
 
   @Query(value = "SELECT t FROM ParticipatedEvent AS t WHERE t.globalTxId = ?1")
   Optional<List<ParticipatedEvent>> findByGlobalTxId(String globalTxId);

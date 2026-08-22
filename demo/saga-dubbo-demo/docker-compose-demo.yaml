@@ -39,7 +39,7 @@ services:
                                 -Dzookeeper.url=zookeeper.servicecomb.io:2181
                                 -Dserver.port=8071
                                 -Dalpha.cluster.address=alpha-server.servicecomb.io:8080
-                                -Dspring.datasource.initialization-mode=always
+                                -Dspring.sql.init.mode=always
     ports:
       - "8071:8071"
 
@@ -59,7 +59,7 @@ services:
                                 -Dzookeeper.url=zookeeper.servicecomb.io:2181
                                 -Dserver.port=8072
                                 -Dalpha.cluster.address=alpha-server.servicecomb.io:8080
-                                -Dspring.datasource.initialization-mode=always
+                                -Dspring.sql.init.mode=always
     ports:
       - "8072:8072"
 
@@ -79,6 +79,6 @@ services:
                                 -Dzookeeper.url=zookeeper.servicecomb.io:2181
                                 -Dserver.port=8073
                                 -Dalpha.cluster.address=alpha-server.servicecomb.io:8080
-                                -Dspring.datasource.initialization-mode=always
+                                -Dspring.sql.init.mode=always
     ports:
       - "8073:8073"

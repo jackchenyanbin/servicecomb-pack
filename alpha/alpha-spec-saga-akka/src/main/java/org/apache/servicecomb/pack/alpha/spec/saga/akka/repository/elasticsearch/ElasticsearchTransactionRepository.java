@@ -17,6 +17,11 @@
 
 package org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.elasticsearch;
 
+import co.elastic.clients.elasticsearch._types.SortOptions;
+import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.elasticsearch._types.aggregations.Aggregation;
+import co.elastic.clients.elasticsearch._types.mapping.FieldType;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.invoke.MethodHandles;
@@ -25,37 +30,30 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.GlobalTransaction;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.PagingGlobalTransactions;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.metrics.MetricsService;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.properties.ElasticsearchProperties;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.TransactionRepository;
-import org.elasticsearch.action.search.SearchType;
-import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.search.aggregations.AggregationBuilders;
-import org.elasticsearch.search.aggregations.bucket.MultiBucketsAggregation;
-import org.elasticsearch.search.aggregations.bucket.terms.ParsedStringTerms;
-import org.elasticsearch.search.sort.SortBuilders;
-import org.elasticsearch.search.sort.SortOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchAggregation;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchAggregations;
+import org.springframework.data.elasticsearch.client.elc.NativeQuery;
+import org.springframework.data.elasticsearch.client.elc.NativeQueryBuilder;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.query.IndexQuery;
-import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
-import org.springframework.data.elasticsearch.core.query.Query;
+import org.springframework.data.elasticsearch.core.query.IndexQueryBuilder;
 
 public class ElasticsearchTransactionRepository implements TransactionRepository {
 
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   public static final String INDEX_NAME = "alpha_global_transaction";
-  public static final String INDEX_TYPE = "alpha_global_transaction_type";
-  private static final long SCROLL_TIMEOUT = 3000;
-  private final ElasticsearchRestTemplate template;
+  private final ElasticsearchOperations template;
   private final MetricsService metricsService;
   private final ObjectMapper mapper = new ObjectMapper();
   private int batchSize;
@@ -65,16 +63,13 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
   private final Object lock = new Object();
 
   public ElasticsearchTransactionRepository(ElasticsearchProperties elasticsearchProperties,
-      ElasticsearchRestTemplate elasticsearchRestTemplate, MetricsService metricsService) {
-    this.template = elasticsearchRestTemplate;
+      ElasticsearchOperations elasticsearchOperations, MetricsService metricsService) {
+    this.template = elasticsearchOperations;
     this.batchSize = elasticsearchProperties.getBatchSize();
     this.refreshTime = elasticsearchProperties.getRefreshTime();
     this.metricsService = metricsService;
     if (this.refreshTime > 0) {
       new Thread(new RefreshTimer(), "elasticsearch-repository-refresh").start();
-    }
-    if (!this.template.indexExists(INDEX_NAME)) {
-      this.template.createIndex(INDEX_NAME);
     }
   }
 
@@ -94,8 +89,10 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
 
   @Override
   public GlobalTransaction getGlobalTransactionByGlobalTxId(String globalTxId) {
-    Query query = new NativeSearchQueryBuilder().withIds(Collections.singletonList(globalTxId)).build();
-    SearchHit<GlobalTransactionDocument> result =  this.template.searchOne(query, GlobalTransactionDocument.class);
+    NativeQuery query = NativeQuery.builder()
+        .withIds(Collections.singletonList(globalTxId))
+        .build();
+    SearchHit<GlobalTransactionDocument> result = this.template.searchOne(query, GlobalTransactionDocument.class);
     return result.getContent();
   }
 
@@ -111,14 +108,15 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
     List<GlobalTransaction> globalTransactions = new ArrayList();
     try{
       if (this.template.indexOps(IndexCoordinates.of(INDEX_NAME)).exists()) {
-        NativeSearchQueryBuilder queryBuilder = new NativeSearchQueryBuilder();
-        //queryBuilder.withSearchType(SearchType.valueOf(INDEX_TYPE));
+        NativeQueryBuilder queryBuilder = NativeQuery.builder();
         if (state != null && state.trim().length() > 0) {
-          queryBuilder.withQuery(QueryBuilders.termQuery("state.keyword", state));
+          final String stateValue = state;
+          queryBuilder.withQuery(Query.of(q -> q.term(t -> t.field("state.keyword").value(stateValue))));
         } else {
-          queryBuilder.withQuery(QueryBuilders.matchAllQuery());
+          queryBuilder.withQuery(Query.of(q -> q.matchAll(m -> m)));
         }
-        queryBuilder.withSort(SortBuilders.fieldSort("beginTime").order(SortOrder.DESC).unmappedType("date"));
+        queryBuilder.withSort(SortOptions.of(so ->
+            so.field(f -> f.field("beginTime").order(SortOrder.Desc).unmappedType(FieldType.Date))));
         queryBuilder.withPageable(PageRequest.of(page, size));
 
         SearchHits<GlobalTransactionDocument> result = this.template.search(queryBuilder.build(), GlobalTransactionDocument.class);
@@ -148,16 +146,20 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
   public Map<String, Long> getTransactionStatistics() {
     Map<String, Long> statistics = new HashMap<>();
 
-    Query query = new NativeSearchQueryBuilder()
-        .addAggregation(AggregationBuilders.terms("count_group_by_state").field("state.keyword"))
+    NativeQuery query = NativeQuery.builder()
+        .withQuery(Query.of(q -> q.matchAll(m -> m)))
+        .withAggregation("count_group_by_state",
+            Aggregation.of(a -> a.terms(t -> t.field("state.keyword"))))
         .build();
-    SearchHits<Map> result = this.template.search(query,Map.class,IndexCoordinates.of(INDEX_NAME));
-    if (result.getTotalHits() > 0) {
-      final ParsedStringTerms groupState = result.getAggregations().get("count_group_by_state");
-      statistics = groupState.getBuckets()
-          .stream()
-          .collect(Collectors.toMap(MultiBucketsAggregation.Bucket::getKeyAsString,
-              MultiBucketsAggregation.Bucket::getDocCount));
+    SearchHits<GlobalTransactionDocument> result = this.template.search(query,
+        GlobalTransactionDocument.class, IndexCoordinates.of(INDEX_NAME));
+    if (result.getTotalHits() > 0 && result.hasAggregations()) {
+      ElasticsearchAggregations aggregations = (ElasticsearchAggregations) result.getAggregations();
+      ElasticsearchAggregation aggregation = aggregations.get("count_group_by_state");
+      if (aggregation != null) {
+        aggregation.aggregation().getAggregate().sterms().buckets().array()
+            .forEach(bucket -> statistics.put(bucket.key().stringValue(), bucket.docCount()));
+      }
     }
 
     return statistics;
@@ -166,10 +168,10 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
   @Override
   public List<GlobalTransaction> getSlowGlobalTransactionsTopN(int n) {
     List<GlobalTransaction> globalTransactions = new ArrayList();
-    Query query = new NativeSearchQueryBuilder()
-        .withSearchType(SearchType.DFS_QUERY_THEN_FETCH)
-        .withQuery(QueryBuilders.matchAllQuery())
-        .withSort(SortBuilders.fieldSort("durationTime").order(SortOrder.DESC))
+    NativeQuery query = NativeQuery.builder()
+        .withQuery(Query.of(q -> q.matchAll(m -> m)))
+        .withSort(SortOptions.of(so ->
+            so.field(f -> f.field("durationTime").order(SortOrder.Desc))))
         .withPageable(PageRequest.of(0,n))
         .build();
     SearchHits<GlobalTransactionDocument> result = this.template.search(query,GlobalTransactionDocument.class);
@@ -180,10 +182,10 @@ public class ElasticsearchTransactionRepository implements TransactionRepository
   }
 
   private IndexQuery convert(GlobalTransaction transaction) throws JsonProcessingException {
-    IndexQuery indexQuery = new IndexQuery();
-    indexQuery.setId(transaction.getGlobalTxId());
-    indexQuery.setSource(mapper.writeValueAsString(transaction));
-    return indexQuery;
+    return new IndexQueryBuilder()
+        .withId(transaction.getGlobalTxId())
+        .withSource(mapper.writeValueAsString(transaction))
+        .build();
   }
 
   private void save(long begin) {

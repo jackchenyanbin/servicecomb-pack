@@ -20,7 +20,7 @@ package org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.elasticsearc
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.GlobalTransaction;
 import org.springframework.data.elasticsearch.annotations.Document;
 
-@Document(indexName = ElasticsearchTransactionRepository.INDEX_NAME, type = ElasticsearchTransactionRepository.INDEX_TYPE)
+@Document(indexName = ElasticsearchTransactionRepository.INDEX_NAME)
 public class GlobalTransactionDocument extends GlobalTransaction {
 
 }

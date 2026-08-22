@@ -35,9 +35,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.restassured.response.Response;
-import cucumber.api.DataTable;
-import cucumber.api.java.Before;
-import cucumber.api.java8.En;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.Before;
+import io.cucumber.java8.En;
 
 public class DubboDemoStepdefs extends StepDefSupport {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -68,7 +68,7 @@ public class DubboDemoStepdefs extends StepDefSupport {
           .when()
           .get(System.getProperty(SERVICEA_ADDRESS) + "/serviceInvoke/{invokeCode}");
       LOG.info("response status code:" + resp.statusCode());
-      resp.then().content(new StringContains("check result: true"));
+      resp.then().body(new StringContains("check result: true"));
     });
 
     Then("^Alpha records the following events$", (DataTable dataTable) -> {
@@ -86,7 +86,7 @@ public class DubboDemoStepdefs extends StepDefSupport {
         }
         //strip columns
         for (Map<String, String> map : dataMaps) {
-          map.keySet().retainAll(dataTable.topCells());
+          map.keySet().retainAll(dataTable.row(0));
         }
       };
 
@@ -96,7 +96,7 @@ public class DubboDemoStepdefs extends StepDefSupport {
     And("^(service[a-c]+) success update status$", (String serviceName, DataTable dataTable) -> {
       Consumer<Map<String, String>[]> columnStrippingConsumer = dataMap -> {
         for (Map<String, String> map : dataMap) {
-          map.keySet().retainAll(dataTable.topCells());
+          map.keySet().retainAll(dataTable.row(0));
         }
       };
 

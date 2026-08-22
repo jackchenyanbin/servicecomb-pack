@@ -21,9 +21,9 @@ import java.util.List;
 
 import org.apache.servicecomb.pack.alpha.core.TxEvent;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface TxEventEnvelopeRepository extends CrudRepository<TxEvent, Long> {
+public interface TxEventEnvelopeRepository extends JpaRepository<TxEvent, Long> {
   List<TxEvent> findByGlobalTxIdOrderByCreationTime(String globalTxId);
 
   @Query("SELECT DISTINCT(e.globalTxId) from TxEvent e order by e.creationTime desc")

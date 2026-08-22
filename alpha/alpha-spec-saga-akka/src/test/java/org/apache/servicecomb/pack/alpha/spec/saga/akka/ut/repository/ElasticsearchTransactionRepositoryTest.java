@@ -39,7 +39,7 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 
@@ -47,7 +47,7 @@ import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 public class ElasticsearchTransactionRepositoryTest {
 
   @Mock
-  ElasticsearchRestTemplate template;
+  ElasticsearchOperations template;
   MetricsService metricsService;
 
   @Before

@@ -36,9 +36,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.restassured.response.Response;
-import cucumber.api.DataTable;
-import cucumber.api.java.After;
-import cucumber.api.java8.En;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.After;
+import io.cucumber.java8.En;
 
 public class PackStepdefs implements En {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -99,7 +99,7 @@ public class PackStepdefs implements En {
     Then("^Alpha records the following events$", (DataTable dataTable) -> {
       Consumer<Map<String, String>[]> columnStrippingConsumer = dataMap -> {
         for (Map<String, String> map : dataMap)
-          map.keySet().retainAll(dataTable.topCells());
+          map.keySet().retainAll(dataTable.row(0));
       };
 
       dataMatches(System.getProperty(ALPHA_REST_ADDRESS) + "/saga/events", dataTable, columnStrippingConsumer);
@@ -161,7 +161,24 @@ public class PackStepdefs implements En {
     }
 
     LOG.info("Retrieved data {} from service", actualMaps);
-    dataTable.diff(DataTable.create(actualMaps));
+    dataTable.diff(toDataTable(actualMaps));
+  }
+
+  private static DataTable toDataTable(List<Map<String, String>> maps) {
+    List<List<String>> rawTable = new ArrayList<>();
+    if (maps.isEmpty()) {
+      return DataTable.create(rawTable);
+    }
+    List<String> header = new ArrayList<>(maps.get(0).keySet());
+    rawTable.add(header);
+    for (Map<String, String> map : maps) {
+      List<String> row = new ArrayList<>();
+      for (String key : header) {
+        row.add(map.get(key));
+      }
+      rawTable.add(row);
+    }
+    return DataTable.create(rawTable);
   }
 
   @SuppressWarnings("unchecked")

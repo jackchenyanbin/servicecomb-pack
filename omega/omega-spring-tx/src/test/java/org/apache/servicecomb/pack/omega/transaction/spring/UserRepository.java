@@ -17,8 +17,8 @@
 
 package org.apache.servicecomb.pack.omega.transaction.spring;
 
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-interface UserRepository extends CrudRepository<User, Long> {
+interface UserRepository extends JpaRepository<User, Long> {
   User findByUsername(String username);
 }

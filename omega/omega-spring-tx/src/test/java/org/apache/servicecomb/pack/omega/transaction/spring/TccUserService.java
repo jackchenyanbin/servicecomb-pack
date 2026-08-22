@@ -20,7 +20,7 @@ package org.apache.servicecomb.pack.omega.transaction.spring;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import org.apache.servicecomb.pack.omega.transaction.annotations.Participate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

@@ -54,11 +54,16 @@ alpha:
           username: sa
           password:
           url: jdbc:hsqldb:mem:saga
-          initialization-mode: always
         cluster:
           enabled: true
           type: jdbc
           expire: 5000
+        archive:
+          enabled: false # Archive or clean up the finished saga transactions periodically
+          mode: delete # delete: remove the finished events, migrate: move them into backup tables first
+          retention-days: 30 # Only handle the global transactions ended before the retention period
+          batch-size: 500 # Max number of global transactions handled per run
+          interval-seconds: 3600 # Interval between two archive runs
     tcc:
       db:
         memory-mode: true
@@ -66,19 +71,25 @@ alpha:
           username: sa
           password:
           url: jdbc:hsqldb:mem:saga
-          initialization-mode: always
-
   feature:
     nativetransport: false # Default disabled Netty Native Transport
 
 spring:
   main:
     allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+  sql:
+    init:
+      mode: always
   jpa:
     properties:
       eclipselink:
         ddl-generation: none
   cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
     consul:
       host: 0.0.0.0
       port: 8500
@@ -137,6 +148,9 @@ akkaConfig:
       shard-failure-backoff: 5s
 
 management:
+  endpoint:
+    serviceregistry:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -151,7 +165,9 @@ management:
 
 ---
 spring:
-  profiles: ssl
+  config:
+    activate:
+      on-profile: ssl
 alpha:
   server:
     ssl:
@@ -163,7 +179,9 @@ alpha:
 
 ---
 spring:
-  profiles: prd
+  config:
+    activate:
+      on-profile: prd
   jpa:
     properties:
       eclipselink:
@@ -189,7 +207,9 @@ alpha:
           continue-on-error: false
 ---
 spring:
-  profiles: mysql
+  config:
+    activate:
+      on-profile: mysql
   datasource:
     username: saga
     password: password
@@ -203,7 +223,9 @@ spring:
 
 ---
 spring:
-  profiles: cluster
+  config:
+    activate:
+      on-profile: cluster
 
 alpha:
   feature:

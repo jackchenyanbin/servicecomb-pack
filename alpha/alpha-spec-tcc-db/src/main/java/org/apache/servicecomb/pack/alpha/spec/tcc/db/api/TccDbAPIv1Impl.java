@@ -19,7 +19,7 @@ package org.apache.servicecomb.pack.alpha.spec.tcc.db.api;
 
 import java.util.List;
 import java.util.Map;
-import javax.transaction.NotSupportedException;
+import jakarta.transaction.NotSupportedException;
 import org.apache.servicecomb.pack.alpha.core.api.APIv1;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.GlobalTransaction;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.PagingGlobalTransactions;

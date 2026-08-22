@@ -36,7 +36,7 @@ public @interface SagaStart {
    *
    * @return
    */
-  int timeout() default 0;
+  int timeout() default 1800;
 
   /**
    * Sending out SagaEnded event to Alpha once the SagaStart annotated method is finished without any error.
