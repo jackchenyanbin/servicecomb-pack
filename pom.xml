@@ -38,6 +38,7 @@
     <module>pack-contracts</module>
     <module>pack-common</module>
     <module>integration-tests</module>
+    <module>demo</module>
   </modules>
 
   <properties>
@@ -45,7 +46,7 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <java.version>17</java.version>
     <maven.compiler.release>17</maven.compiler.release>
-    <revision>0.7.1</revision>
+    <revision>0.8.0</revision>
     <!-- plugins -->
     <jacoco-maven-plugin.version>0.8.11</jacoco-maven-plugin.version>
     <license-maven-plugin.version>1.19</license-maven-plugin.version>
