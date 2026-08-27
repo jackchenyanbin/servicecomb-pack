@@ -94,6 +94,8 @@ class OmegaSpringConfig {
       @Value("${alpha.cluster.ssl.cert:client.crt}") String cert,
       @Value("${alpha.cluster.ssl.key:client.pem}") String key,
       @Value("${alpha.cluster.ssl.certChain:ca.crt}") String certChain,
+      @Value("${alpha.cluster.grpcMaxMessageSize:0}") int maxMessageSize,
+      @Value("${alpha.cluster.grpcCompression:}") String compression,
       @Lazy AlphaClusterDiscovery alphaClusterDiscovery,
       @Lazy MessageHandler handler,
       @Lazy TccMessageHandler tccMessageHandler) {
@@ -111,6 +113,8 @@ class OmegaSpringConfig {
         .messageSerializer(messageFormat)
         .messageHandler(handler)
         .tccMessageHandler(tccMessageHandler)
+        .maxMessageSize(maxMessageSize)
+        .compression(compression)
         .build();
     return clusterConfig;
   }

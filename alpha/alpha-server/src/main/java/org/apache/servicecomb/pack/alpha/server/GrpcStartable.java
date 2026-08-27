@@ -111,7 +111,8 @@ public class GrpcStartable implements ServerStartable {
         new InetSocketAddress(serverConfig.getHost(), port))
         .channelType(selectorServerChannel())
         .bossEventLoopGroup(selectorEventLoopGroup(1))
-        .workerEventLoopGroup(selectorEventLoopGroup(0));
+        .workerEventLoopGroup(selectorEventLoopGroup(0))
+        .maxInboundMessageSize(serverConfig.getGrpcMaxMessageSize());
   }
 
   private SslContextBuilder getSslContextBuilder(GrpcServerConfig config) {

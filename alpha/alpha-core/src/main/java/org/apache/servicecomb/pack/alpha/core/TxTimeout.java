@@ -46,7 +46,7 @@ public class TxTimeout {
   @Version
   private long version;
 
-  TxTimeout() {
+  public TxTimeout() {
   }
 
   TxTimeout(long eventId, String serviceName, String instanceId, String globalTxId, String localTxId,

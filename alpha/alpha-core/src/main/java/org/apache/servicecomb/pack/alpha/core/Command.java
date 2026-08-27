@@ -49,7 +49,7 @@ public class Command {
   @Version
   private long version;
 
-  Command() {
+  public Command() {
   }
 
   private Command(long id,

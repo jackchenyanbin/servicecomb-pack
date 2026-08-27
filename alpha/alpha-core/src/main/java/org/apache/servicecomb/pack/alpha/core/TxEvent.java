@@ -51,7 +51,7 @@ public class TxEvent {
   private int retries;
   private byte[] payloads;
 
-  private TxEvent() {
+  public TxEvent() {
   }
 
   public TxEvent(TxEvent event) {

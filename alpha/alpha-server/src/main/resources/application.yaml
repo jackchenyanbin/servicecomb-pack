@@ -22,6 +22,8 @@ alpha:
   server:
     host: ${server.host}
     port: 8080
+    grpcCompression: gzip
+    grpcMaxMessageSize: 4194304 # Max grpc inbound message size in bytes, increase it if saga event payloads are large
   spec:
     names: saga-db
     saga:

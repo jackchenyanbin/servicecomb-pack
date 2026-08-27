@@ -75,6 +75,8 @@
     <jdk17.add.opens>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED</jdk17.add.opens>
     <!-- placeholder so @{argLine} resolves when jacoco agent is not active -->
     <argLine></argLine>
+    <!-- set to -Djava.security.manager=allow on JDK [17,24) by the security-manager-allow profile -->
+    <security.manager.allow></security.manager.allow>
  </properties>
 
   <name>Apache ServiceComb Pack</name>
@@ -386,7 +388,7 @@
           <version>${maven-surefire-plugin.version}</version>
           <configuration>
             <redirectTestOutputToFile>true</redirectTestOutputToFile>
-            <argLine>@{argLine} ${jdk17.add.opens}</argLine>
+            <argLine>@{argLine} ${jdk17.add.opens} ${security.manager.allow}</argLine>
           </configuration>
         </plugin>
         <plugin>
@@ -590,6 +592,18 @@
           </plugin>
         </plugins>
       </build>
+    </profile>
+    <!-- SecurityManager is deprecated since JDK 17 and removed since JDK 24 (JEP 486).
+         The -Djava.security.manager=allow option is only valid on JDK [17,24),
+         passing it on JDK 24+ would prevent the test JVM from starting. -->
+    <profile>
+      <id>security-manager-allow</id>
+      <activation>
+        <jdk>[17,24)</jdk>
+      </activation>
+      <properties>
+        <security.manager.allow>-Djava.security.manager=allow</security.manager.allow>
+      </properties>
     </profile>
   </profiles>
 </project>

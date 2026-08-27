@@ -58,6 +58,9 @@ public class GrpcServerConfig {
   @Value("${alpha.feature.nativetransport:false}")
   private boolean nativeTransport;
 
+  @Value("${alpha.server.grpcMaxMessageSize:4194304}")
+  private int grpcMaxMessageSize;
+
   public String getHost() {
     return host;
   }
@@ -104,6 +107,10 @@ public class GrpcServerConfig {
 
   public boolean isNativeTransport() {
     return nativeTransport;
+  }
+
+  public int getGrpcMaxMessageSize() {
+    return grpcMaxMessageSize;
   }
 }
 

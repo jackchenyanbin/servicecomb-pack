@@ -46,6 +46,10 @@ public class AlphaClusterConfig {
 
   private TccMessageHandler tccMessageHandler;
 
+  private int maxMessageSize;
+
+  private String compression;
+
   /**
    * @deprecated Use {@link Builder} instead.
    */
@@ -69,7 +73,9 @@ public class AlphaClusterConfig {
       MessageSerializer messageSerializer,
       MessageDeserializer messageDeserializer,
       MessageHandler messageHandler,
-      TccMessageHandler tccMessageHandler) {
+      TccMessageHandler tccMessageHandler,
+      int maxMessageSize,
+      String compression) {
     this.addresses = addresses;
     this.enableSSL = enableSSL;
     this.enableMutualAuth = enableMutualAuth;
@@ -80,6 +86,8 @@ public class AlphaClusterConfig {
     this.messageDeserializer = messageDeserializer;
     this.messageHandler = messageHandler;
     this.tccMessageHandler = tccMessageHandler;
+    this.maxMessageSize = maxMessageSize;
+    this.compression = compression;
   }
 
   public static Builder builder() {
@@ -98,6 +106,8 @@ public class AlphaClusterConfig {
     private MessageDeserializer messageDeserializer;
     private MessageHandler messageHandler;
     private TccMessageHandler tccMessageHandler;
+    private int maxMessageSize;
+    private String compression;
 
     public Builder addresses(List<String> addresses) {
       this.addresses = addresses;
@@ -149,6 +159,16 @@ public class AlphaClusterConfig {
       return this;
     }
 
+    public Builder maxMessageSize(int maxMessageSize) {
+      this.maxMessageSize = maxMessageSize;
+      return this;
+    }
+
+    public Builder compression(String compression) {
+      this.compression = compression;
+      return this;
+    }
+
 
     public AlphaClusterConfig build() {
       return new AlphaClusterConfig(this.addresses,
@@ -160,7 +180,9 @@ public class AlphaClusterConfig {
           this.messageSerializer,
           this.messageDeserializer,
           messageHandler,
-          tccMessageHandler);
+          tccMessageHandler,
+          maxMessageSize,
+          compression);
     }
   }
 
@@ -202,5 +224,13 @@ public class AlphaClusterConfig {
 
   public TccMessageHandler getTccMessageHandler() {
     return tccMessageHandler;
+  }
+
+  public int getMaxMessageSize() {
+    return maxMessageSize;
+  }
+
+  public String getCompression() {
+    return compression;
   }
 }
