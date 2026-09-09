@@ -31,16 +31,8 @@ services:
     hostname: alpha-server
     links:
       - "database:postgresql.servicecomb.io"
-      - "grafana:grafana.servicecomb.io"
     environment:
-      - JAVA_OPTS=-javaagent:/maven/saga/aspectjweaver.jar -Dspring.profiles.active=prd -Dkamon.statsd.hostname=grafana.servicecomb.io -Dkamon.statsd.port=8125 -Dkamon.modules.kamon-annotation.auto-start=yes  -Dkamon.modules.kamon-log-reporter.auto-start=yes -Dkamon.modules.kamon-statsd.auto-start=yes
-      - WAIT_FOR_SERVICES=postgresql.servicecomb.io:5432:150,grafana.servicecomb.io:80:150
+      - JAVA_OPTS=-Dspring.profiles.active=prd
+      - WAIT_FOR_SERVICES=postgresql.servicecomb.io:5432:150
     depends_on:
       - database
-      - grafana
-
-  grafana:
-    image: "kamon/grafana_graphite"
-    hostname: grafana
-    ports:
-      - "9081:80"

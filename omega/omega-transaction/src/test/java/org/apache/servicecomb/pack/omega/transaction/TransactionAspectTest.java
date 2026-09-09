@@ -288,6 +288,9 @@ public class TransactionAspectTest {
 
   @Test
   public void interruptsOnCompensableTimeoutRejectionBySecurity() throws Throwable {
+    // SecurityManager is permanently disabled since JDK 24 (JEP 486), cannot simulate this scenario there
+    Assume.assumeTrue("SecurityManager is not supported since JDK 24",
+        Runtime.version().feature() < 24);
     final Thread main = Thread.currentThread();
     when(compensable.forwardTimeout()).thenReturn(2);
     when(joinPoint.proceed()).thenAnswer(new Answer<Object>() {

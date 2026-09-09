@@ -96,20 +96,19 @@ class OmegaSpringConfig {
 
     LOG.info("Discovery alpha cluster address {} from {}",alphaClusterDiscovery.getAddresses() == null ? "" : String.join(",",alphaClusterDiscovery.getAddresses()), alphaClusterDiscovery.getDiscoveryType().name());
     MessageFormat messageFormat = new KryoMessageFormat();
-    AlphaClusterConfig clusterConfig = AlphaClusterConfig.builder()
-        .addresses(ImmutableList.copyOf(alphaClusterDiscovery.getAddresses()))
-        .enableSSL(enableSSL)
-        .enableMutualAuth(mutualAuth)
-        .cert(cert)
-        .key(key)
-        .certChain(certChain)
-        .messageDeserializer(messageFormat)
-        .messageSerializer(messageFormat)
-        .messageHandler(handler)
-        .tccMessageHandler(tccMessageHandler)
-            .maxMessageSize(maxMessageSize)
-            .compression(compression)
-        .build();
-    return clusterConfig;
+      return AlphaClusterConfig.builder()
+          .addresses(ImmutableList.copyOf(alphaClusterDiscovery.getAddresses()))
+          .enableSSL(enableSSL)
+          .enableMutualAuth(mutualAuth)
+          .cert(cert)
+          .key(key)
+          .certChain(certChain)
+          .messageDeserializer(messageFormat)
+          .messageSerializer(messageFormat)
+          .messageHandler(handler)
+          .tccMessageHandler(tccMessageHandler)
+          .maxMessageSize(maxMessageSize)
+          .compression(compression)
+          .build();
   }
 }
