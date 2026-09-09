@@ -17,13 +17,6 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc.saga;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-
 import com.google.common.collect.ImmutableList;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -32,20 +25,28 @@ import io.grpc.netty.NettyServerBuilder;
 import io.netty.handler.ssl.ClientAuth;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProvider;
-import java.io.File;
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.util.Arrays;
-import java.util.concurrent.Callable;
-import javax.net.ssl.SSLException;
 import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.FastestSender;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContext;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContextBuilder;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.TransactionType;
 import org.apache.servicecomb.pack.omega.context.ServiceConfig;
+import org.hamcrest.MatcherAssert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import javax.net.ssl.SSLException;
+import java.io.File;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.util.Arrays;
+import java.util.concurrent.Callable;
+
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 
 public class SagaLoadBalanceSenderWithTLSTest extends SagaLoadBalancedSenderTestBase {
 
@@ -126,8 +127,8 @@ public class SagaLoadBalanceSenderWithTLSTest extends SagaLoadBalancedSenderTest
     messageSender.send(event);
     messageSender.send(event);
 
-    assertThat(eventsMap.get(8080).size(), is(3));
-    assertThat(eventsMap.get(8090).size(), is(1));
+      MatcherAssert.assertThat(eventsMap.get(8080).size(), is(3));
+      MatcherAssert.assertThat(eventsMap.get(8090).size(), is(1));
   }
 
   @Test
@@ -140,11 +141,11 @@ public class SagaLoadBalanceSenderWithTLSTest extends SagaLoadBalancedSenderTest
       }
     });
 
-    assertThat(connected.get(8080), contains("Connected " + serviceName));
-    assertThat(connected.get(8090), contains("Connected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8080), contains("Connected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8090), contains("Connected " + serviceName));
 
     messageSender.onDisconnected();
-    assertThat(connected.get(8080), contains("Connected " + serviceName, "Disconnected " + serviceName));
-    assertThat(connected.get(8090), contains("Connected " + serviceName, "Disconnected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8080), contains("Connected " + serviceName, "Disconnected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8090), contains("Connected " + serviceName, "Disconnected " + serviceName));
   }
 }

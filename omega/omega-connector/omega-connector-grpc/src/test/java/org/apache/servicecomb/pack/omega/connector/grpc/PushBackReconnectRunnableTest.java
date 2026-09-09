@@ -17,23 +17,23 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc;
 
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import org.apache.servicecomb.pack.omega.connector.grpc.core.PushBackReconnectRunnable;
+import org.apache.servicecomb.pack.omega.transaction.MessageSender;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-import org.apache.servicecomb.pack.omega.connector.grpc.core.PushBackReconnectRunnable;
-import org.apache.servicecomb.pack.omega.transaction.MessageSender;
-import org.junit.Before;
-import org.junit.Test;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class PushBackReconnectRunnableTest {
   private static final Runnable NO_OP_RUNNABLE = new Runnable() {
@@ -59,23 +59,23 @@ public class PushBackReconnectRunnableTest {
   @Test
   public void pushFailedCallbackToEndOfQueue() throws Exception {
     doThrow(RuntimeException.class).doThrow(RuntimeException.class).doNothing().when(sender).onDisconnected();
-    assertThat(runnables, contains(NO_OP_RUNNABLE));
+      MatcherAssert.assertThat(runnables, contains(NO_OP_RUNNABLE));
 
     pushBack.run();
 
-    assertThat(runnables, contains(NO_OP_RUNNABLE, pushBack));
-    assertThat(runnables.poll(), is(NO_OP_RUNNABLE));
-    assertThat(runnables.contains(pushBack), is(true));
+      MatcherAssert.assertThat(runnables, contains(NO_OP_RUNNABLE, pushBack));
+      MatcherAssert.assertThat(runnables.poll(), is(NO_OP_RUNNABLE));
+      MatcherAssert.assertThat(runnables.contains(pushBack), is(true));
 
     // failed again and pushed back itself to queue
     runnables.poll().run();
-    assertThat(runnables.contains(pushBack), is(true));
+      MatcherAssert.assertThat(runnables.contains(pushBack), is(true));
 
     runnables.poll().run();
 
-    assertThat(runnables.isEmpty(), is(true));
-    assertThat(senders.get(sender), is(0L));
-    assertThat(connectedSenders, contains(sender));
+      MatcherAssert.assertThat(runnables.isEmpty(), is(true));
+      MatcherAssert.assertThat(senders.get(sender), is(0L));
+      MatcherAssert.assertThat(connectedSenders, contains(sender));
 
     verify(sender, times(3)).onDisconnected();
     verify(sender, times(1)).onConnected();

@@ -18,21 +18,20 @@
 
 package org.apache.servicecomb.pack.omega.transport.feign;
 
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.Assert.assertThat;
+import feign.RequestInterceptor;
+import feign.RequestTemplate;
+import org.apache.servicecomb.pack.omega.context.IdGenerator;
+import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.UUID;
 
-import feign.RequestInterceptor;
-import feign.RequestTemplate;
-
-import org.apache.servicecomb.pack.omega.context.IdGenerator;
-import org.apache.servicecomb.pack.omega.context.OmegaContext;
-import org.hamcrest.Matchers;
-import org.junit.Before;
-import org.junit.Test;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 
 public class FeignAutoConfigurationTest{
 
@@ -64,10 +63,10 @@ public class FeignAutoConfigurationTest{
 
         feignClientRequestInterceptor.apply(requestTemplate); // .preHandle(request, response, null);
 
-        assertThat((new ArrayList(requestTemplate.headers().get(OmegaContext.GLOBAL_TX_ID_KEY))).get(0),
-            Matchers.<Object>is(globalTxId));
-        assertThat((new ArrayList(requestTemplate.headers().get(OmegaContext.LOCAL_TX_ID_KEY))).get(0),
-            Matchers.<Object>is(localTxId));
+        MatcherAssert.assertThat((new ArrayList(requestTemplate.headers().get(OmegaContext.GLOBAL_TX_ID_KEY))).get(0),
+                Matchers.is(globalTxId));
+        MatcherAssert.assertThat((new ArrayList(requestTemplate.headers().get(OmegaContext.LOCAL_TX_ID_KEY))).get(0),
+                Matchers.is(localTxId));
     }
 
     @Test
@@ -77,7 +76,7 @@ public class FeignAutoConfigurationTest{
 
         feignClientRequestInterceptor.apply(requestTemplate);
 
-        assertThat(requestTemplate.headers().get(OmegaContext.GLOBAL_TX_ID_KEY), is(nullValue()));
-        assertThat(requestTemplate.headers().get(OmegaContext.LOCAL_TX_ID_KEY), is(nullValue()));
+        MatcherAssert.assertThat(requestTemplate.headers().get(OmegaContext.GLOBAL_TX_ID_KEY), is(nullValue()));
+        MatcherAssert.assertThat(requestTemplate.headers().get(OmegaContext.LOCAL_TX_ID_KEY), is(nullValue()));
     }
 }

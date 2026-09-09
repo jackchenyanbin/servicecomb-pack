@@ -17,14 +17,14 @@
 
 package org.apache.servicecomb.pack.omega.transaction.spring;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-
 import jakarta.annotation.Resource;
 import org.apache.servicecomb.pack.omega.transaction.annotations.Participate;
+import org.hamcrest.MatcherAssert;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import static org.hamcrest.CoreMatchers.is;
 
 @Component
 @Transactional
@@ -52,7 +52,7 @@ public class TccUserService {
   public void confirm(User user) {
     User result = userRepository.findByUsername(user.username());
     // Just make sure we can get the resource and keep doing other business
-    assertThat(result, is(user));
+    MatcherAssert.assertThat(result, is(user));
   }
 
   public void cancel(User user) {

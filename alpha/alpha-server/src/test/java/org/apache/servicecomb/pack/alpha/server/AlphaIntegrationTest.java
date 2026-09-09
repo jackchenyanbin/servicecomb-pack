@@ -17,6 +17,54 @@
 
 package org.apache.servicecomb.pack.alpha.server;
 
+import com.google.protobuf.ByteString;
+import io.grpc.ManagedChannel;
+import io.grpc.netty.NettyChannelBuilder;
+import io.grpc.stub.StreamObserver;
+import jakarta.annotation.PostConstruct;
+import org.apache.servicecomb.pack.alpha.core.CommandRepository;
+import org.apache.servicecomb.pack.alpha.core.EventScanner;
+import org.apache.servicecomb.pack.alpha.core.NodeStatus;
+import org.apache.servicecomb.pack.alpha.core.OmegaCallback;
+import org.apache.servicecomb.pack.alpha.core.TxConsistentService;
+import org.apache.servicecomb.pack.alpha.core.TxEvent;
+import org.apache.servicecomb.pack.alpha.core.TxEventRepository;
+import org.apache.servicecomb.pack.alpha.core.TxTimeout;
+import org.apache.servicecomb.pack.alpha.core.TxTimeoutRepository;
+import org.apache.servicecomb.pack.alpha.spec.saga.db.CommandEntityRepository;
+import org.apache.servicecomb.pack.alpha.spec.saga.db.TxEventEnvelopeRepository;
+import org.apache.servicecomb.pack.alpha.spec.saga.db.TxTimeoutEntityRepository;
+import org.apache.servicecomb.pack.common.AlphaMetaKeys;
+import org.apache.servicecomb.pack.common.EventType;
+import org.apache.servicecomb.pack.contract.grpc.GrpcAck;
+import org.apache.servicecomb.pack.contract.grpc.GrpcCompensateCommand;
+import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTxEvent;
+import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
+import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc;
+import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc.TxEventServiceBlockingStub;
+import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc.TxEventServiceStub;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.Is;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
 import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.apache.servicecomb.pack.alpha.core.TaskStatus.DONE;
@@ -31,46 +79,6 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-
-import com.google.protobuf.ByteString;
-import io.grpc.ManagedChannel;
-import io.grpc.netty.NettyChannelBuilder;
-import io.grpc.stub.StreamObserver;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
-import jakarta.annotation.PostConstruct;
-
-import org.apache.servicecomb.pack.alpha.core.*;
-import org.apache.servicecomb.pack.alpha.spec.saga.db.CommandEntityRepository;
-import org.apache.servicecomb.pack.alpha.spec.saga.db.TxEventEnvelopeRepository;
-import org.apache.servicecomb.pack.alpha.spec.saga.db.TxTimeoutEntityRepository;
-import org.apache.servicecomb.pack.common.EventType;
-import org.apache.servicecomb.pack.common.AlphaMetaKeys;
-import org.apache.servicecomb.pack.contract.grpc.GrpcAck;
-import org.apache.servicecomb.pack.contract.grpc.GrpcCompensateCommand;
-import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
-import org.apache.servicecomb.pack.contract.grpc.GrpcTxEvent;
-import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
-import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc;
-import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc.TxEventServiceBlockingStub;
-import org.apache.servicecomb.pack.contract.grpc.TxEventServiceGrpc.TxEventServiceStub;
-import org.hamcrest.core.Is;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {AlphaApplication.class, AlphaConfig.class},
@@ -188,18 +196,18 @@ public class AlphaIntegrationTest {
     // use the asynchronous stub need to wait for some time
     await().atMost(1, SECONDS).until(() -> !eventRepo.findByGlobalTxId(globalTxId).isEmpty());
 
-    assertThat(receivedCommands.isEmpty(), is(true));
+    MatcherAssert.assertThat(receivedCommands.isEmpty(), is(true));
 
     TxEvent envelope = eventRepo.findByGlobalTxId(globalTxId).get(0);
 
-    assertThat(envelope.serviceName(), is(serviceName));
-    assertThat(envelope.instanceId(), is(instanceId));
-    assertThat(envelope.globalTxId(), is(globalTxId));
-    assertThat(envelope.localTxId(), is(localTxId));
-    assertThat(envelope.parentTxId(), is(parentTxId));
-    assertThat(envelope.type(), Is.is(TxStartedEvent.name()));
-    assertThat(envelope.compensationMethod(), is(compensationMethod));
-    assertThat(envelope.payloads(), is(payload.getBytes()));
+    MatcherAssert.assertThat(envelope.serviceName(), is(serviceName));
+    MatcherAssert.assertThat(envelope.instanceId(), is(instanceId));
+    MatcherAssert.assertThat(envelope.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(envelope.localTxId(), is(localTxId));
+    MatcherAssert.assertThat(envelope.parentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(envelope.type(), Is.is(TxStartedEvent.name()));
+    MatcherAssert.assertThat(envelope.compensationMethod(), is(compensationMethod));
+    MatcherAssert.assertThat(envelope.payloads(), is(payload.getBytes()));
   }
 
   @Test
@@ -208,12 +216,12 @@ public class AlphaIntegrationTest {
 
     await().atMost(1, SECONDS).until(() -> omegaCallbacks.containsKey(serviceConfig.getServiceName()));
 
-    assertThat(
+    MatcherAssert.assertThat(
         omegaCallbacks.get(serviceConfig.getServiceName()).get(serviceConfig.getInstanceId()),
         is(notNullValue()));
 
     blockingStub.onDisconnected(serviceConfig);
-    assertThat(
+    MatcherAssert.assertThat(
         omegaCallbacks.get(serviceConfig.getServiceName()).containsKey(serviceConfig.getInstanceId()),
         is(false));
 
@@ -234,11 +242,11 @@ public class AlphaIntegrationTest {
 
     blockingStub.onDisconnected(serviceConfig);
 
-    assertThat(
+    MatcherAssert.assertThat(
         omegaCallbacks.get(anotherServiceConfig.getServiceName()).containsKey(anotherServiceConfig.getInstanceId()),
         is(true));
 
-    assertThat(anotherResponseObserver.isCompleted(), is(false));
+    MatcherAssert.assertThat(anotherResponseObserver.isCompleted(), is(false));
 
     TxEventServiceGrpc.newBlockingStub(clientChannel).onDisconnected(anotherServiceConfig);
   }
@@ -266,11 +274,11 @@ public class AlphaIntegrationTest {
     await().atMost(1, SECONDS).until(() -> !receivedCommands.isEmpty());
 
     GrpcCompensateCommand command = receivedCommands.poll();
-    assertThat(command.getGlobalTxId(), is(globalTxId));
-    assertThat(command.getLocalTxId(), is(localTxId));
-    assertThat(command.getParentTxId(), is(parentTxId));
-    assertThat(command.getCompensationMethod(), is(compensationMethod));
-    assertThat(command.getPayloads().toByteArray(), is(payload.getBytes()));
+    MatcherAssert.assertThat(command.getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(command.getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(command.getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(command.getCompensationMethod(), is(compensationMethod));
+    MatcherAssert.assertThat(command.getPayloads().toByteArray(), is(payload.getBytes()));
   }
 
   @Test
@@ -289,7 +297,7 @@ public class AlphaIntegrationTest {
     blockingStub.onTxEvent(someGrpcEvent(TxAbortedEvent));
     await().atMost(1, SECONDS).until(() -> receivedCommandsCounter.get() > 1);
 
-    assertThat(receivedCommands, containsInAnyOrder(
+    MatcherAssert.assertThat(receivedCommands, containsInAnyOrder(
         GrpcCompensateCommand.newBuilder().setGlobalTxId(globalTxId).setLocalTxId(localTxId1).setParentTxId(parentTxId1)
             .setCompensationMethod("method b").setPayloads(ByteString.copyFrom("service b".getBytes())).build(),
         GrpcCompensateCommand.newBuilder().setGlobalTxId(globalTxId).setLocalTxId(localTxId).setParentTxId(parentTxId)
@@ -308,11 +316,11 @@ public class AlphaIntegrationTest {
     await().atMost(1, SECONDS).until(() -> !receivedCommands.isEmpty());
 
     GrpcCompensateCommand command = receivedCommands.poll();
-    assertThat(command.getGlobalTxId(), is(globalTxId));
-    assertThat(command.getLocalTxId(), is(localTxId));
-    assertThat(command.getParentTxId(), is(parentTxId));
-    assertThat(command.getCompensationMethod(), is(compensationMethod));
-    assertThat(command.getPayloads().toByteArray(), is(payload.getBytes()));
+    MatcherAssert.assertThat(command.getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(command.getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(command.getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(command.getCompensationMethod(), is(compensationMethod));
+    MatcherAssert.assertThat(command.getPayloads().toByteArray(), is(payload.getBytes()));
   }
 
   @Test
@@ -334,8 +342,8 @@ public class AlphaIntegrationTest {
     blockingStub.onTxEvent(someGrpcEvent(TxAbortedEvent));
     await().atMost(1, SECONDS).until(() -> !receivedCommands.isEmpty());
 
-    assertThat(receivedCommandsCounter.get(), is(1));
-    assertThat(receivedCommands.poll().getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(receivedCommandsCounter.get(), is(1));
+    MatcherAssert.assertThat(receivedCommands.poll().getGlobalTxId(), is(globalTxId));
 
     anotherBlockingStub.onDisconnected(anotherServiceConfig);
   }
@@ -356,7 +364,7 @@ public class AlphaIntegrationTest {
     GrpcAck result = blockingStub
         .onTxEvent(eventOf(TxStartedEvent, localTxId1, parentTxId1, "service b".getBytes(), "method b"));
 
-    assertThat(result.getAborted(), is(true));
+    MatcherAssert.assertThat(result.getAborted(), is(true));
   }
 
   @Test
@@ -378,8 +386,8 @@ public class AlphaIntegrationTest {
     blockingStub.onTxEvent(someGrpcEvent(TxAbortedEvent, globalTxId, anotherLocalTxId2));
     await().atMost(1, SECONDS).until(() -> !receivedCommands.isEmpty());
 
-    assertThat(receivedCommandsCounter.get(), is(1));
-    assertThat(receivedCommands.poll().getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(receivedCommandsCounter.get(), is(1));
+    MatcherAssert.assertThat(receivedCommands.poll().getGlobalTxId(), is(globalTxId));
   }
 
   @Test
@@ -408,18 +416,18 @@ public class AlphaIntegrationTest {
     await().atMost(2, SECONDS).until(() -> eventRepo.count() == 3);
 
     List<TxEvent> events = eventRepo.findByGlobalTxId(globalTxId);
-    assertThat(events.get(0).type(), is(SagaStartedEvent.name()));
-    assertThat(events.get(1).type(), is(TxAbortedEvent.name()));
-    assertThat(events.get(2).type(), is(SagaEndedEvent.name()));
+    MatcherAssert.assertThat(events.get(0).type(), is(SagaStartedEvent.name()));
+    MatcherAssert.assertThat(events.get(1).type(), is(TxAbortedEvent.name()));
+    MatcherAssert.assertThat(events.get(2).type(), is(SagaEndedEvent.name()));
 
     await().atMost(2, SECONDS).until(this::waitTillTimeoutDone);
 
-    assertThat(timeoutEntityRepository.count(), is(1L));
+    MatcherAssert.assertThat(timeoutEntityRepository.count(), is(1L));
     Iterable<TxTimeout> timeouts = timeoutEntityRepository.findAll();
     timeouts.forEach(timeout -> {
-      assertThat(timeout.status(), is(DONE.name()));
-      assertThat(timeout.globalTxId(), is(globalTxId));
-      assertThat(timeout.localTxId(), is(globalTxId));
+      MatcherAssert.assertThat(timeout.status(), is(DONE.name()));
+      MatcherAssert.assertThat(timeout.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(timeout.localTxId(), is(globalTxId));
     });
   }
 
@@ -437,25 +445,25 @@ public class AlphaIntegrationTest {
     });
 
     List<TxEvent> events = eventRepo.findByGlobalTxId(globalTxId);
-    assertThat(events.get(0).type(), is(SagaStartedEvent.name()));
-    assertThat(events.get(1).type(), is(TxStartedEvent.name()));
-    assertThat(events.get(2).type(), is(TxAbortedEvent.name()));
+    MatcherAssert.assertThat(events.get(0).type(), is(SagaStartedEvent.name()));
+    MatcherAssert.assertThat(events.get(1).type(), is(TxStartedEvent.name()));
+    MatcherAssert.assertThat(events.get(2).type(), is(TxAbortedEvent.name()));
     // The SagaEndedEvent could be received before TxCompensatedEvent
     if ("TxCompensatedEvent".equals(events.get(3).type())) {
-      assertThat(events.get(4).type(), is(SagaEndedEvent.name()));
+      MatcherAssert.assertThat(events.get(4).type(), is(SagaEndedEvent.name()));
     } else {
-      assertThat(events.get(3).type(), is(SagaEndedEvent.name()));
-      assertThat(events.get(4).type(), is(TxCompensatedEvent.name()));
+      MatcherAssert.assertThat(events.get(3).type(), is(SagaEndedEvent.name()));
+      MatcherAssert.assertThat(events.get(4).type(), is(TxCompensatedEvent.name()));
     }
 
     await().atMost(2, SECONDS).until(this::waitTillTimeoutDone);
 
-    assertThat(timeoutEntityRepository.count(), is(1L));
+    MatcherAssert.assertThat(timeoutEntityRepository.count(), is(1L));
     Iterable<TxTimeout> timeouts = timeoutEntityRepository.findAll();
     timeouts.forEach(timeout -> {
-      assertThat(timeout.status(), is(DONE.name()));
-      assertThat(timeout.globalTxId(), is(globalTxId));
-      assertThat(timeout.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(timeout.status(), is(DONE.name()));
+      MatcherAssert.assertThat(timeout.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(timeout.localTxId(), is(localTxId));
     });
   }
 
@@ -470,13 +478,13 @@ public class AlphaIntegrationTest {
     await().atMost(1, SECONDS).until(() -> eventRepo.count() == 4);
 
     List<TxEvent> events = eventRepo.findByGlobalTxId(globalTxId);
-    assertThat(events.size(), is(4));
-    assertThat(events.get(0).type(), is(TxStartedEvent.name()));
-    assertThat(events.get(1).type(), is(TxAbortedEvent.name()));
-    assertThat(events.get(2).type(), is(TxStartedEvent.name()));
-    assertThat(events.get(3).type(), is(TxEndedEvent.name()));
+    MatcherAssert.assertThat(events.size(), is(4));
+    MatcherAssert.assertThat(events.get(0).type(), is(TxStartedEvent.name()));
+    MatcherAssert.assertThat(events.get(1).type(), is(TxAbortedEvent.name()));
+    MatcherAssert.assertThat(events.get(2).type(), is(TxStartedEvent.name()));
+    MatcherAssert.assertThat(events.get(3).type(), is(TxEndedEvent.name()));
 
-    assertThat(receivedCommands.isEmpty(), is(true));
+    MatcherAssert.assertThat(receivedCommands.isEmpty(), is(true));
   }
 
   private boolean waitTillTimeoutDone() {

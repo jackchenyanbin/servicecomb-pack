@@ -17,10 +17,7 @@
 
 package org.apache.servicecomb.pack.demo.inventory;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.fail;
-
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,6 +25,9 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 
 @RunWith(SpringRunner.class)
 // disable the omega to avoid the connection of Alpha
@@ -65,13 +65,13 @@ public class InventoryServiceTest {
     order.setUnits(10);
     order.setProductName("ProductA");
     inventoryService.reserve(order);
-    assertThat(inventoryService.getInventory("ProductA"), is(90));
-    assertThat(inventoryService.getAllOrders().size(), is(1));
+      MatcherAssert.assertThat(inventoryService.getInventory("ProductA"), is(90));
+      MatcherAssert.assertThat(inventoryService.getAllOrders().size(), is(1));
 
     inventoryService.confirm(order);
-    assertThat(order.isCancelled(), is(false));
-    assertThat(order.isConfirmed(), is(true));
-    assertThat(inventoryService.getInventory("ProductA"), is(90));
+      MatcherAssert.assertThat(order.isCancelled(), is(false));
+      MatcherAssert.assertThat(order.isConfirmed(), is(true));
+      MatcherAssert.assertThat(inventoryService.getInventory("ProductA"), is(90));
   }
 
   @Test
@@ -83,9 +83,9 @@ public class InventoryServiceTest {
       inventoryService.reserve(order);
       fail("Expect exception here");
     } catch (Exception ex) {
-      assertThat(ex.getMessage(), is("Product not exists at all!"));
+        MatcherAssert.assertThat(ex.getMessage(), is("Product not exists at all!"));
     }
-    assertThat(inventoryService.getAllOrders().size(), is(0));
+      MatcherAssert.assertThat(inventoryService.getAllOrders().size(), is(0));
   }
 
   @Test
@@ -96,9 +96,9 @@ public class InventoryServiceTest {
       inventoryService.reserve(order);
       fail("Expect exception here");
     } catch (Exception ex) {
-      assertThat(ex.getMessage(), is("The Product is out of stock!"));
+        MatcherAssert.assertThat(ex.getMessage(), is("The Product is out of stock!"));
     }
-    assertThat(inventoryService.getAllOrders().size(), is(0));
+      MatcherAssert.assertThat(inventoryService.getAllOrders().size(), is(0));
   }
 
   @Test
@@ -107,14 +107,14 @@ public class InventoryServiceTest {
     order.setUnits(10);
     order.setProductName("ProductA");
     inventoryService.reserve(order);
-    assertThat(inventoryService.getInventory("ProductA"), is(90));
-    assertThat(inventoryService.getAllOrders().size(), is(1));
+      MatcherAssert.assertThat(inventoryService.getInventory("ProductA"), is(90));
+      MatcherAssert.assertThat(inventoryService.getAllOrders().size(), is(1));
 
     inventoryService.cancel(order);
-    assertThat(order.isCancelled(), is(true));
-    assertThat(order.isConfirmed(), is(false));
-    assertThat(inventoryService.getAllOrders().size(), is(1));
-    assertThat(inventoryService.getInventory("ProductA"), is(100));
+      MatcherAssert.assertThat(order.isCancelled(), is(true));
+      MatcherAssert.assertThat(order.isConfirmed(), is(false));
+      MatcherAssert.assertThat(inventoryService.getAllOrders().size(), is(1));
+      MatcherAssert.assertThat(inventoryService.getInventory("ProductA"), is(100));
   }
 
 }

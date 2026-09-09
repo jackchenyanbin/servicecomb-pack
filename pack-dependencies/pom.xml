@@ -104,6 +104,7 @@
     <unit-scaffolding.version>1.0.0</unit-scaffolding.version>
     <wiremock-standalone.version>3.9.1</wiremock-standalone.version>
     <rest-assured.version>5.4.0</rest-assured.version>
+    <byte-buddy.version>1.17.7</byte-buddy.version>
   </properties>
 
   <dependencyManagement>
@@ -721,8 +722,19 @@
       <dependency>
         <groupId>org.mockito</groupId>
         <artifactId>mockito-core</artifactId>
-        <version>5.11.0</version>
+        <version>5.23.0</version>
         <scope>test</scope>
+      </dependency>
+      <!-- Pin byte-buddy for JDK 25 support, overrides the older version managed by spring-boot-dependencies -->
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy</artifactId>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy-agent</artifactId>
+        <version>${byte-buddy.version}</version>
       </dependency>
       <dependency>
         <groupId>org.awaitility</groupId>

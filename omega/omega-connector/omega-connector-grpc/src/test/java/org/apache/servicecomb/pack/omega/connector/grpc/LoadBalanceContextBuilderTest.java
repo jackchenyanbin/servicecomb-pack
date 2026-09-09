@@ -17,20 +17,10 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.core.IsInstanceOf.instanceOf;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import com.google.common.collect.Lists;
 import io.grpc.ManagedChannel;
 import io.grpc.inprocess.InProcessServerBuilder;
 import io.grpc.testing.GrpcCleanupRule;
-import java.io.IOException;
-import java.util.ArrayList;
-
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContext;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContextBuilder;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.TransactionType;
@@ -39,10 +29,20 @@ import org.apache.servicecomb.pack.omega.transaction.SagaMessageSender;
 import org.apache.servicecomb.pack.omega.transaction.tcc.CoordinateMessageHandler;
 import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageHandler;
 import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageSender;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+
+import java.io.IOException;
+import java.util.ArrayList;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.core.IsInstanceOf.instanceOf;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class LoadBalanceContextBuilderTest {
 
@@ -80,11 +80,11 @@ public class LoadBalanceContextBuilderTest {
     when(clusterConfig.isEnableSSL()).thenReturn(false);
 
     LoadBalanceContext loadContext = tccLoadBalanceContextBuilder.build();
-    assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
-    assertThat(loadContext.getSenders().size(), is(2));
-    assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(TccMessageSender.class));
-    assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
-    assertThat(loadContext.getChannels().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
+      MatcherAssert.assertThat(loadContext.getSenders().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(TccMessageSender.class));
+      MatcherAssert.assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
+      MatcherAssert.assertThat(loadContext.getChannels().size(), is(2));
     loadContext.getSenders().keySet().iterator().next().close();
     shutdownChannels(loadContext);
   }
@@ -96,11 +96,11 @@ public class LoadBalanceContextBuilderTest {
     when(clusterConfig.getCertChain()).thenReturn(getClass().getClassLoader().getResource("ca.crt").getFile());
     when(clusterConfig.getKey()).thenReturn(getClass().getClassLoader().getResource("client.pem").getFile());
     LoadBalanceContext loadContext = tccLoadBalanceContextBuilder.build();
-    assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
-    assertThat(loadContext.getSenders().size(), is(2));
-    assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(TccMessageSender.class));
-    assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
-    assertThat(loadContext.getChannels().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
+      MatcherAssert.assertThat(loadContext.getSenders().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(TccMessageSender.class));
+      MatcherAssert.assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
+      MatcherAssert.assertThat(loadContext.getChannels().size(), is(2));
     shutdownChannels(loadContext);
   }
 
@@ -113,11 +113,11 @@ public class LoadBalanceContextBuilderTest {
   @Test
   public void buildSagaLoadBalanceContextWithoutSsl() {
     LoadBalanceContext loadContext = sagaLoadBalanceContextBuilder.build();
-    assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
-    assertThat(loadContext.getSenders().size(), is(2));
-    assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(SagaMessageSender.class));
-    assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
-    assertThat(loadContext.getChannels().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
+      MatcherAssert.assertThat(loadContext.getSenders().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(SagaMessageSender.class));
+      MatcherAssert.assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
+      MatcherAssert.assertThat(loadContext.getChannels().size(), is(2));
     loadContext.getSenders().keySet().iterator().next().close();
     shutdownChannels(loadContext);
   }
@@ -129,11 +129,11 @@ public class LoadBalanceContextBuilderTest {
     when(clusterConfig.getCertChain()).thenReturn(getClass().getClassLoader().getResource("ca.crt").getFile());
     when(clusterConfig.getKey()).thenReturn(getClass().getClassLoader().getResource("client.pem").getFile());
     LoadBalanceContext loadContext = sagaLoadBalanceContextBuilder.build();
-    assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
-    assertThat(loadContext.getSenders().size(), is(2));
-    assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(SagaMessageSender.class));
-    assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
-    assertThat(loadContext.getChannels().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getPendingTaskRunner().getReconnectDelay(), is(30));
+      MatcherAssert.assertThat(loadContext.getSenders().size(), is(2));
+      MatcherAssert.assertThat(loadContext.getSenders().keySet().iterator().next(), instanceOf(SagaMessageSender.class));
+      MatcherAssert.assertThat(loadContext.getSenders().values().iterator().next(), is(0l));
+      MatcherAssert.assertThat(loadContext.getChannels().size(), is(2));
     shutdownChannels(loadContext);
   }
 

@@ -17,13 +17,19 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.core.Is.is;
-import static org.hamcrest.core.IsInstanceOf.instanceOf;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.apache.servicecomb.pack.common.EventType;
+import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
+import org.apache.servicecomb.pack.omega.context.IdGenerator;
+import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.apache.servicecomb.pack.omega.context.TransactionContextProperties;
+import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import java.io.File;
 import java.io.RandomAccessFile;
@@ -35,18 +41,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.apache.servicecomb.pack.common.EventType;
-import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
-import org.apache.servicecomb.pack.omega.context.IdGenerator;
-import org.apache.servicecomb.pack.omega.context.OmegaContext;
-import org.apache.servicecomb.pack.omega.context.TransactionContextProperties;
-import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.reflect.MethodSignature;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.core.Is.is;
+import static org.hamcrest.core.IsInstanceOf.instanceOf;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TransactionAspectTest {
 
@@ -121,25 +121,25 @@ public class TransactionAspectTest {
     // setup the argument class
     when(joinPoint.getArgs()).thenReturn(new Object[]{transactionContextProperties});
     aspect.advise(joinPoint, compensable);
-    assertThat(messages.size(), is(2));
+    MatcherAssert.assertThat(messages.size(), is(2));
     TxEvent startedEvent = messages.get(0);
 
-    assertThat(startedEvent.globalTxId(), is(transactionGlobalTxId));
-    assertThat(startedEvent.localTxId(), is(newLocalTxId));
-    assertThat(startedEvent.parentTxId(), is(transactionLocalTxId));
-    assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent.forwardRetries(), is(0));
-    assertThat(startedEvent.retryMethod().isEmpty(), is(true));
+    MatcherAssert.assertThat(startedEvent.globalTxId(), is(transactionGlobalTxId));
+    MatcherAssert.assertThat(startedEvent.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(startedEvent.parentTxId(), is(transactionLocalTxId));
+    MatcherAssert.assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
+    MatcherAssert.assertThat(startedEvent.forwardRetries(), is(0));
+    MatcherAssert.assertThat(startedEvent.retryMethod().isEmpty(), is(true));
 
     TxEvent endedEvent = messages.get(1);
 
-    assertThat(endedEvent.globalTxId(), is(transactionGlobalTxId));
-    assertThat(endedEvent.localTxId(), is(newLocalTxId));
-    assertThat(endedEvent.parentTxId(), is(transactionLocalTxId));
-    assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
+    MatcherAssert.assertThat(endedEvent.globalTxId(), is(transactionGlobalTxId));
+    MatcherAssert.assertThat(endedEvent.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(endedEvent.parentTxId(), is(transactionLocalTxId));
+    MatcherAssert.assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(transactionGlobalTxId));
-    assertThat(omegaContext.localTxId(), is(transactionLocalTxId));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(transactionGlobalTxId));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(transactionLocalTxId));
   }
 
   @Test
@@ -149,32 +149,32 @@ public class TransactionAspectTest {
       aspect.advise(joinPoint, compensable);
       fail("Expect exception here");
     } catch (OmegaException ex) {
-      assertThat(ex.getMessage(), is("Cannot find the globalTxId from OmegaContext. Please using @SagaStart to start a global transaction."));
+      MatcherAssert.assertThat(ex.getMessage(), is("Cannot find the globalTxId from OmegaContext. Please using @SagaStart to start a global transaction."));
     }
   }
 
   @Test
   public void newLocalTxIdInCompensable() throws Throwable {
     aspect.advise(joinPoint, compensable);
-    assertThat(messages.size(), is(2));
+    MatcherAssert.assertThat(messages.size(), is(2));
     TxEvent startedEvent = messages.get(0);
 
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(newLocalTxId));
-    assertThat(startedEvent.parentTxId(), is(localTxId));
-    assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent.forwardRetries(), is(0));
-    assertThat(startedEvent.retryMethod().isEmpty(), is(true));
+    MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(startedEvent.parentTxId(), is(localTxId));
+    MatcherAssert.assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
+    MatcherAssert.assertThat(startedEvent.forwardRetries(), is(0));
+    MatcherAssert.assertThat(startedEvent.retryMethod().isEmpty(), is(true));
 
     TxEvent endedEvent = messages.get(1);
 
-    assertThat(endedEvent.globalTxId(), is(globalTxId));
-    assertThat(endedEvent.localTxId(), is(newLocalTxId));
-    assertThat(endedEvent.parentTxId(), is(localTxId));
-    assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
+    MatcherAssert.assertThat(endedEvent.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(endedEvent.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(endedEvent.parentTxId(), is(localTxId));
+    MatcherAssert.assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   @Test
@@ -187,18 +187,18 @@ public class TransactionAspectTest {
       aspect.advise(joinPoint, compensable);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e, is(oops));
+      MatcherAssert.assertThat(e, is(oops));
     }
 
     TxEvent event = messages.get(1);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(newLocalTxId));
-    assertThat(event.parentTxId(), is(localTxId));
-    assertThat(event.type(), is(EventType.TxAbortedEvent));
+    MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(event.parentTxId(), is(localTxId));
+    MatcherAssert.assertThat(event.type(), is(EventType.TxAbortedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   @Test
@@ -214,8 +214,8 @@ public class TransactionAspectTest {
     try {
       aspect.advise(joinPoint, compensable);
     } catch (RuntimeException e) {
-      assertThat(e, instanceOf(TransactionTimeoutException.class));
-      assertThat(e.getCause(), instanceOf(InterruptedException.class));
+      MatcherAssert.assertThat(e, instanceOf(TransactionTimeoutException.class));
+      MatcherAssert.assertThat(e.getCause(), instanceOf(InterruptedException.class));
     }
   }
 
@@ -232,8 +232,8 @@ public class TransactionAspectTest {
     try {
       aspect.advise(joinPoint, compensable);
     } catch (RuntimeException e) {
-      assertThat(e, instanceOf(TransactionTimeoutException.class));
-      assertThat(e.getCause(), instanceOf(IllegalMonitorStateException.class));
+      MatcherAssert.assertThat(e, instanceOf(TransactionTimeoutException.class));
+      MatcherAssert.assertThat(e.getCause(), instanceOf(IllegalMonitorStateException.class));
     }
   }
 
@@ -262,8 +262,8 @@ public class TransactionAspectTest {
     try {
       aspect.advise(joinPoint, compensable);
     } catch (RuntimeException e) {
-      assertThat(e, instanceOf(TransactionTimeoutException.class));
-      assertThat(e.getCause(), instanceOf(ClosedByInterruptException.class));
+      MatcherAssert.assertThat(e, instanceOf(TransactionTimeoutException.class));
+      MatcherAssert.assertThat(e.getCause(), instanceOf(ClosedByInterruptException.class));
     }
   }
 
@@ -281,8 +281,8 @@ public class TransactionAspectTest {
     try {
       aspect.advise(joinPoint, compensable);
     } catch (RuntimeException e) {
-      assertThat(e, instanceOf(TransactionTimeoutException.class));
-      assertThat(e.getCause(), instanceOf(InterruptedException.class));
+      MatcherAssert.assertThat(e, instanceOf(TransactionTimeoutException.class));
+      MatcherAssert.assertThat(e.getCause(), instanceOf(InterruptedException.class));
     }
   }
 
@@ -300,7 +300,7 @@ public class TransactionAspectTest {
     try {
       aspect.advise(joinPoint, compensable);
     } catch (RuntimeException e) {
-      assertThat(e, instanceOf(OmegaException.class));
+      MatcherAssert.assertThat(e, instanceOf(OmegaException.class));
     }
   }
 
@@ -321,38 +321,38 @@ public class TransactionAspectTest {
       aspect.advise(joinPoint, compensable);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e.getMessage(), is("oops"));
+      MatcherAssert.assertThat(e.getMessage(), is("oops"));
     }
 
-    assertThat(messages.size(), is(4));
+    MatcherAssert.assertThat(messages.size(), is(4));
 
     // TxStartedEvent retry 1
     TxEvent startedEvent1 = messages.get(0);
-    assertThat(startedEvent1.globalTxId(), is(globalTxId));
-    assertThat(startedEvent1.localTxId(), is(newLocalTxId));
-    assertThat(startedEvent1.parentTxId(), is(localTxId));
-    assertThat(startedEvent1.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent1.forwardRetries(), is(3));
-    assertThat(startedEvent1.retryMethod(),
+    MatcherAssert.assertThat(startedEvent1.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent1.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(startedEvent1.parentTxId(), is(localTxId));
+    MatcherAssert.assertThat(startedEvent1.type(), is(EventType.TxStartedEvent));
+    MatcherAssert.assertThat(startedEvent1.forwardRetries(), is(3));
+    MatcherAssert.assertThat(startedEvent1.retryMethod(),
         is(this.getClass().getDeclaredMethod("doNothing").toString()));
 
     // TxStartedEvent retry 2
     TxEvent startedEvent2 = messages.get(1);
-    assertThat(startedEvent2.localTxId(), is(newLocalTxId));
-    assertThat(startedEvent2.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent2.forwardRetries(), is(2));
+    MatcherAssert.assertThat(startedEvent2.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(startedEvent2.type(), is(EventType.TxStartedEvent));
+    MatcherAssert.assertThat(startedEvent2.forwardRetries(), is(2));
 
     // TxStartedEvent retry 3
     TxEvent startedEvent3 = messages.get(2);
-    assertThat(startedEvent3.localTxId(), is(newLocalTxId));
-    assertThat(startedEvent3.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent3.forwardRetries(), is(1));
+    MatcherAssert.assertThat(startedEvent3.localTxId(), is(newLocalTxId));
+    MatcherAssert.assertThat(startedEvent3.type(), is(EventType.TxStartedEvent));
+    MatcherAssert.assertThat(startedEvent3.forwardRetries(), is(1));
 
     // TxAbortedEvent
-    assertThat(messages.get(3).type(), is(EventType.TxAbortedEvent));
+    MatcherAssert.assertThat(messages.get(3).type(), is(EventType.TxAbortedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   private String doNothing() {

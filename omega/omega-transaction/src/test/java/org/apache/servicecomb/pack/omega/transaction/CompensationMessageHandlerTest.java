@@ -17,26 +17,26 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.apache.servicecomb.pack.common.EventType;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.AlphaMetas;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.UniqueIdGenerator;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class CompensationMessageHandlerTest {
 
@@ -93,14 +93,14 @@ public class CompensationMessageHandlerTest {
     OmegaContext omegaContext = new OmegaContext(idGenerator,AlphaMetas.builder().akkaEnabled(false).build());
     when(context.getOmegaContext()).thenReturn(omegaContext);
     handler.onReceive(globalTxId, localTxId, parentTxId, compensationMethod, payload);
-    assertThat(events.size(), is(1));
+      MatcherAssert.assertThat(events.size(), is(1));
     TxEvent event = events.get(0);
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.type(), is(EventType.TxCompensatedEvent));
-    assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
-    assertThat(event.payloads().length, is(0));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxCompensatedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
+      MatcherAssert.assertThat(event.payloads().length, is(0));
     verify(context).apply(globalTxId, localTxId, parentTxId, compensationMethod, payload);
   }
 
@@ -113,14 +113,14 @@ public class CompensationMessageHandlerTest {
     context.addCallbackContext(compensationMethod, mockMethod, this);
     CompensationMessageHandler handler = new CompensationMessageHandler(sender, context);
     handler.onReceive(globalTxId, localTxId, parentTxId, compensationMethod, payload);
-    assertThat(events.size(), is(1));
+      MatcherAssert.assertThat(events.size(), is(1));
     TxEvent event = events.get(0);
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.type(), is(EventType.TxCompensateAckSucceedEvent));
-    assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
-    assertThat(event.payloads().length, is(0));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxCompensateAckSucceedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
+      MatcherAssert.assertThat(event.payloads().length, is(0));
   }
 
   @Test
@@ -132,14 +132,14 @@ public class CompensationMessageHandlerTest {
     context.addCallbackContext(compensationMethod, mockMethod, this);
     CompensationMessageHandler handler = new CompensationMessageHandler(sender, context);
     handler.onReceive(globalTxId, localTxId, parentTxId, compensationMethod, payload);
-    assertThat(events.size(), is(1));
+      MatcherAssert.assertThat(events.size(), is(1));
     TxEvent event = events.get(0);
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.type(), is(EventType.TxCompensateAckFailedEvent));
-    assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
-    assertThat(event.payloads().length, greaterThan(0));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxCompensateAckFailedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(getClass().getCanonicalName()));
+      MatcherAssert.assertThat(event.payloads().length, greaterThan(0));
   }
 
   public void mockCompensationSucceedMethod(String payloads){

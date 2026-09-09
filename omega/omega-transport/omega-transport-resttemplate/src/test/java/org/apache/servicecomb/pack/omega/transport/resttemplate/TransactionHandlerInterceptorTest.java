@@ -18,23 +18,21 @@
 
 package org.apache.servicecomb.pack.omega.transport.resttemplate;
 
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
-import java.util.UUID;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.util.UUID;
+
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TransactionHandlerInterceptorTest {
 
@@ -68,8 +66,8 @@ public class TransactionHandlerInterceptorTest {
 
     requestInterceptor.preHandle(request, response, null);
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   @Test
@@ -79,7 +77,7 @@ public class TransactionHandlerInterceptorTest {
 
     requestInterceptor.preHandle(request, response, null);
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 }

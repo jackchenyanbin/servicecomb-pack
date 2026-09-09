@@ -17,17 +17,6 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.CoreMatchers.nullValue;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import org.apache.servicecomb.pack.common.EventType;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
@@ -35,9 +24,20 @@ import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.annotations.SagaEnd;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class SagaEndAspectTest {
   private final List<TxEvent> messages = new ArrayList<>();
@@ -94,13 +94,13 @@ public class SagaEndAspectTest {
   public void sagaEndWithoutError() throws Throwable {
     aspect = new SagaEndAspect(sender, omegaContext);
     aspect.advise(joinPoint, sagaEnd);
-    assertThat(messages.size(), is(1));
+      MatcherAssert.assertThat(messages.size(), is(1));
     TxEvent endedEvent = messages.get(0);
 
-    assertThat(endedEvent.globalTxId(), is(globalTxId));
-    assertThat(endedEvent.localTxId(), is(globalTxId));
-    assertThat(endedEvent.parentTxId(), is(nullValue()));
-    assertThat(endedEvent.type(), is(EventType.SagaEndedEvent));
+      MatcherAssert.assertThat(endedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(endedEvent.localTxId(), is(globalTxId));
+      MatcherAssert.assertThat(endedEvent.parentTxId(), is(nullValue()));
+      MatcherAssert.assertThat(endedEvent.type(), is(EventType.SagaEndedEvent));
 
     verify(omegaContext).clear();
   }
@@ -119,16 +119,16 @@ public class SagaEndAspectTest {
       aspect.advise(joinPoint, sagaEnd);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e, is(oops));
+        MatcherAssert.assertThat(e, is(oops));
     }
 
-    assertThat(messages.size(), is(1));
+      MatcherAssert.assertThat(messages.size(), is(1));
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(globalTxId));
-    assertThat(event.parentTxId(), is(nullValue()));
-    assertThat(event.type(), is(EventType.SagaAbortedEvent));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(nullValue()));
+      MatcherAssert.assertThat(event.type(), is(EventType.SagaAbortedEvent));
 
     verify(omegaContext).clear();
   }

@@ -17,16 +17,16 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
-
-import java.util.Date;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import java.util.Date;
+
+import static java.util.concurrent.TimeUnit.SECONDS;
 
 @Entity
 @Table(name = "TxEvent")
@@ -51,7 +51,7 @@ public class TxEvent {
   private int retries;
   private byte[] payloads;
 
-  private TxEvent() {
+  public TxEvent() {
   }
 
   public TxEvent(TxEvent event) {

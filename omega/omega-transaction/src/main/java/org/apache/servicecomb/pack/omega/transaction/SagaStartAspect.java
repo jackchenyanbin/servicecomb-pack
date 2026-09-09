@@ -34,20 +34,30 @@ public class SagaStartAspect {
 
   private final OmegaContext context;
 
+  private final OmegaTransactionProperties properties;
+
   public SagaStartAspect(SagaMessageSender sender, OmegaContext context) {
+    this(sender, context, new OmegaTransactionProperties());
+  }
+
+  public SagaStartAspect(SagaMessageSender sender, OmegaContext context,
+                         OmegaTransactionProperties properties) {
     this.context = context;
     this.sagaStartAnnotationProcessor = new SagaStartAnnotationProcessor(context, sender);
+    this.properties = properties;
   }
 
   @Around("execution(@org.apache.servicecomb.pack.omega.context.annotations.SagaStart * *(..)) && @annotation(sagaStart)")
   Object advise(ProceedingJoinPoint joinPoint, SagaStart sagaStart) throws Throwable {
     initializeOmegaContext();
-    if(context.getAlphaMetas().isAkkaEnabled() && sagaStart.timeout()>0){
+    int timeout = TransactionTimeoutResolver.resolve(sagaStart.timeout(),
+            properties.getSaga().getDefaultTimeout());
+    if (context.getAlphaMetas().isAkkaEnabled() && timeout > 0) {
       SagaStartAnnotationProcessorTimeoutWrapper wrapper = new SagaStartAnnotationProcessorTimeoutWrapper(this.sagaStartAnnotationProcessor);
-      return wrapper.apply(joinPoint,sagaStart,context);
+      return wrapper.apply(joinPoint, sagaStart, context, timeout);
     }else{
       SagaStartAnnotationProcessorWrapper wrapper = new SagaStartAnnotationProcessorWrapper(this.sagaStartAnnotationProcessor);
-      return wrapper.apply(joinPoint,sagaStart,context);
+      return wrapper.apply(joinPoint, sagaStart, context, timeout);
     }
   }
 

@@ -17,14 +17,14 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
-import java.util.Date;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import java.util.Date;
 
 @Entity
 @Table(name = "TxTimeout")
@@ -46,7 +46,7 @@ public class TxTimeout {
   @Version
   private long version;
 
-  TxTimeout() {
+  public TxTimeout() {
   }
 
   TxTimeout(long eventId, String serviceName, String instanceId, String globalTxId, String localTxId,

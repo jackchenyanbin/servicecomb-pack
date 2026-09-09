@@ -17,32 +17,41 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc.tcc;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.core.Is.is;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-
-import org.apache.servicecomb.pack.common.TransactionStatus;
-import org.apache.servicecomb.pack.contract.grpc.*;
-import org.apache.servicecomb.pack.omega.context.ServiceConfig;
-import org.apache.servicecomb.pack.omega.transaction.AlphaResponse;
-import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageHandler;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.*;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
-import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceImplBase;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
-
 import io.grpc.ManagedChannel;
 import io.grpc.inprocess.InProcessChannelBuilder;
 import io.grpc.inprocess.InProcessServerBuilder;
 import io.grpc.stub.StreamObserver;
 import io.grpc.testing.GrpcCleanupRule;
 import io.grpc.util.MutableHandlerRegistry;
+import org.apache.servicecomb.pack.common.TransactionStatus;
+import org.apache.servicecomb.pack.contract.grpc.GrpcAck;
+import org.apache.servicecomb.pack.contract.grpc.GrpcParticipationEndedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcParticipationStartedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccCoordinateCommand;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccCoordinatedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccTransactionEndedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccTransactionStartedEvent;
+import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceImplBase;
+import org.apache.servicecomb.pack.omega.context.ServiceConfig;
+import org.apache.servicecomb.pack.omega.transaction.AlphaResponse;
+import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageHandler;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.JUnit4;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 @RunWith(JUnit4.class)
 public class GrpcTccClientMessageSenderTest {
@@ -98,8 +107,8 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     service.onDisconnected();
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
   }
 
 
@@ -129,8 +138,8 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     service.onConnected();
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
 
     verify(handler).onReceive(globalTxId, localTxId,parentTxId, methodName);
 
@@ -155,11 +164,11 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     AlphaResponse response =service.tccTransactionStart(event);
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
-    assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
-    assertThat(response.aborted(), is(false));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
@@ -181,12 +190,12 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     AlphaResponse response =service.tccTransactionStop(event);
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
-    assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
-    assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Failed.toString()));
-    assertThat(response.aborted(), is(false));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Failed.toString()));
+    MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
@@ -209,12 +218,12 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     AlphaResponse response =service.participationStart(event);
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
-    assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
-    assertThat(requestCaptor[0].getParentTxId(), is(parentTxId));
-    assertThat(response.aborted(), is(false));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
@@ -237,13 +246,13 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     AlphaResponse response =service.participationEnd(event);
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
-    assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
-    assertThat(requestCaptor[0].getParentTxId(), is(parentTxId));
-    assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Succeed.toString()));
-    assertThat(response.aborted(), is(false));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Succeed.toString()));
+    MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
@@ -265,13 +274,13 @@ public class GrpcTccClientMessageSenderTest {
     serviceRegistry.addService(serviceImpl);
     AlphaResponse response =service.coordinate(event);
 
-    assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
-    assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
-    assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
-    assertThat(requestCaptor[0].getMethodName(), is(methodName));
-    assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Succeed.toString()));
-    assertThat(response.aborted(), is(false));
+    MatcherAssert.assertThat(requestCaptor[0].getServiceName(), is(serviceConfig.serviceName()));
+    MatcherAssert.assertThat(requestCaptor[0].getInstanceId(), is(serviceConfig.instanceId()));
+    MatcherAssert.assertThat(requestCaptor[0].getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(requestCaptor[0].getMethodName(), is(methodName));
+    MatcherAssert.assertThat(requestCaptor[0].getStatus(), is(TransactionStatus.Succeed.toString()));
+    MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
 

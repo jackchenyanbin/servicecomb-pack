@@ -18,21 +18,26 @@
 package org.apache.servicecomb.pack.omega.transaction.tcc;
 
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-
-import java.util.ArrayList;
-import java.util.List;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
-import org.apache.servicecomb.pack.omega.transaction.CallbackContext;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.transaction.AlphaResponse;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.*;
+import org.apache.servicecomb.pack.omega.transaction.CallbackContext;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.core.Is.is;
 
 public class CoordinateMessageHandlerTest {
   private final List<CoordinatedEvent> coordinatedEvents = new ArrayList<>();
@@ -109,14 +114,14 @@ public class CoordinateMessageHandlerTest {
   public void sendsCompensatedEventOnCompensationCompleted() {
     handler.onReceive(globalTxId, localTxId, parentTxId, methodName);
 
-    assertThat(coordinatedEvents.size(), is(1));
+    MatcherAssert.assertThat(coordinatedEvents.size(), is(1));
 
     CoordinatedEvent event = coordinatedEvents.get(0);
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(localTxId));
-    assertThat(event.getParentTxId(), is(parentTxId));
-    assertThat(event.getMethodName(), is(methodName));
-    assertThat(event.getStatus(), is(TransactionStatus.Succeed));
+    MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(event.getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(event.getMethodName(), is(methodName));
+    MatcherAssert.assertThat(event.getStatus(), is(TransactionStatus.Succeed));
   }
 
 }

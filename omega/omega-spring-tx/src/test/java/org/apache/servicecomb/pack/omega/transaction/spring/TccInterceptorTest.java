@@ -17,21 +17,15 @@
 
 package org.apache.servicecomb.pack.omega.transaction.spring;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.assertj.core.util.IterableUtil.toArray;
-import static org.hamcrest.Matchers.nullValue;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.when;
-
-import java.util.List;
-import java.util.UUID;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageHandler;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.*;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -40,6 +34,17 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.assertj.core.util.IterableUtil.toArray;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.assertArrayEquals;
+import static org.mockito.Mockito.when;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(properties = {
@@ -122,12 +127,12 @@ public class TccInterceptorTest {
     );
 
     User result = userRepository.findByUsername(user.username());
-    assertThat(result.username(), is(user.username()));
-    assertThat(result.email(), is(user.email()));
+      MatcherAssert.assertThat(result.username(), is(user.username()));
+      MatcherAssert.assertThat(result.email(), is(user.email()));
 
     result = userRepository.findByUsername(jack.username());
-    assertThat(result.username(), is(jack.username()));
-    assertThat(result.email(), is(jack.email()));
+      MatcherAssert.assertThat(result.username(), is(jack.username()));
+      MatcherAssert.assertThat(result.email(), is(jack.email()));
   }
 
   @Test
@@ -156,10 +161,10 @@ public class TccInterceptorTest {
     );
 
     User result = userRepository.findByUsername(user.username());
-    assertThat(result.username(), is(user.username()));
-    assertThat(result.email(), is(user.email()));
+      MatcherAssert.assertThat(result.username(), is(user.username()));
+      MatcherAssert.assertThat(result.email(), is(user.email()));
 
     result = userRepository.findByUsername(jack.username());
-    assertThat(result, is(nullValue()));
+      MatcherAssert.assertThat(result, is(nullValue()));
   }
 }

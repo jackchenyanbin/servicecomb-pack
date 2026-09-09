@@ -28,3 +28,11 @@ spring:
 alpha:
   cluster:
     address: alpha-server.servicecomb.io:8080
+
+car:
+  service:
+    address: http://car.servicecomb.io:8080
+
+hotel:
+  service:
+    address: http://hotel.servicecomb.io:8080

@@ -17,19 +17,18 @@
 
 package org.apache.servicecomb.pack.omega.context;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import org.hamcrest.MatcherAssert;
+import org.junit.Test;
 
 import java.io.Serializable;
 import java.util.UUID;
-
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import org.junit.Test;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 
 
 public class OmegaContextTest {
@@ -58,7 +57,7 @@ public class OmegaContextTest {
         omegaContext.setGlobalTxId(txId);
         barrier.await();
 
-        assertThat(omegaContext.globalTxId(), is(txId));
+          MatcherAssert.assertThat(omegaContext.globalTxId(), is(txId));
       }
     });
 
@@ -81,7 +80,7 @@ public class OmegaContextTest {
         omegaContext.setLocalTxId(spanId);
         barrier.await();
 
-        assertThat(omegaContext.localTxId(), is(spanId));
+          MatcherAssert.assertThat(omegaContext.localTxId(), is(spanId));
       }
     });
 

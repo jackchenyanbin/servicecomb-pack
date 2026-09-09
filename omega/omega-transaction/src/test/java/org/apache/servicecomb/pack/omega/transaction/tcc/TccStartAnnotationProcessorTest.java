@@ -16,29 +16,32 @@
  */
 package org.apache.servicecomb.pack.omega.transaction.tcc;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.Matchers.is;
-import static org.mockito.Mockito.mock;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import jakarta.transaction.TransactionalException;
-
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.transaction.AlphaResponse;
 import org.apache.servicecomb.pack.omega.transaction.OmegaException;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.*;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.Is;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.Mockito.mock;
 
 public class TccStartAnnotationProcessorTest {
   private final String globalTxId = UUID.randomUUID().toString();
@@ -123,9 +126,9 @@ public class TccStartAnnotationProcessorTest {
 
     TccStartedEvent event = startedEvents.get(0);
 
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(globalTxId));
-    assertThat(result, is(response));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(result, is(response));
 
   }
 
@@ -150,9 +153,9 @@ public class TccStartAnnotationProcessorTest {
 
     TccEndedEvent event = endedEvents.get(0);
 
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(globalTxId));
-    assertThat(event.getStatus(), is(TransactionStatus.Succeed));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getStatus(), is(TransactionStatus.Succeed));
 
   }
 
@@ -160,8 +163,8 @@ public class TccStartAnnotationProcessorTest {
   public void testSendTccEndEventWithError() {
     tccStartAnnotationProcessor.onError(null, "TccStartMethod", null);
     TccEndedEvent event = endedEvents.get(0);
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(globalTxId));
-    assertThat(event.getStatus(), is(TransactionStatus.Failed));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getStatus(), is(TransactionStatus.Failed));
   }
 }

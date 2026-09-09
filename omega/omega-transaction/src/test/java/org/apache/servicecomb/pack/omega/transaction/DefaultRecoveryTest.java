@@ -17,23 +17,7 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
-
 import jakarta.transaction.InvalidTransactionException;
-
 import org.apache.servicecomb.pack.common.EventType;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
@@ -41,8 +25,23 @@ import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class DefaultRecoveryTest {
   private final List<TxEvent> messages = new ArrayList<>();
@@ -124,21 +123,21 @@ public class DefaultRecoveryTest {
     when(joinPoint.proceed()).thenReturn(null);
     recoveryPolicy.apply(joinPoint, compensable, interceptor, omegaContext, parentTxId, 0);
 
-    assertThat(messages.size(), is(2));
+      MatcherAssert.assertThat(messages.size(), is(2));
 
     TxEvent startedEvent = messages.get(0);
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(localTxId));
-    assertThat(startedEvent.parentTxId(), is(parentTxId));
-    assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent.forwardRetries(), is(0));
-    assertThat(startedEvent.retryMethod(), is(""));
+      MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(startedEvent.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(startedEvent.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(startedEvent.forwardRetries(), is(0));
+      MatcherAssert.assertThat(startedEvent.retryMethod(), is(""));
 
     TxEvent endedEvent = messages.get(1);
-    assertThat(endedEvent.globalTxId(), is(globalTxId));
-    assertThat(endedEvent.localTxId(), is(localTxId));
-    assertThat(endedEvent.parentTxId(), is(parentTxId));
-    assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
+      MatcherAssert.assertThat(endedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(endedEvent.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(endedEvent.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(endedEvent.type(), is(EventType.TxEndedEvent));
   }
 
   @Test
@@ -149,24 +148,24 @@ public class DefaultRecoveryTest {
       recoveryPolicy.apply(joinPoint, compensable, interceptor, omegaContext, parentTxId, 0);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e.getMessage(), is("oops"));
+        MatcherAssert.assertThat(e.getMessage(), is("oops"));
     }
 
-    assertThat(messages.size(), is(2));
+      MatcherAssert.assertThat(messages.size(), is(2));
 
     TxEvent startedEvent = messages.get(0);
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(localTxId));
-    assertThat(startedEvent.parentTxId(), is(parentTxId));
-    assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent.forwardRetries(), is(0));
-    assertThat(startedEvent.retryMethod(), is(""));
+      MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(startedEvent.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(startedEvent.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(startedEvent.forwardRetries(), is(0));
+      MatcherAssert.assertThat(startedEvent.retryMethod(), is(""));
 
     TxEvent abortedEvent = messages.get(1);
-    assertThat(abortedEvent.globalTxId(), is(globalTxId));
-    assertThat(abortedEvent.localTxId(), is(localTxId));
-    assertThat(abortedEvent.parentTxId(), is(parentTxId));
-    assertThat(abortedEvent.type(), is(EventType.TxAbortedEvent));
+      MatcherAssert.assertThat(abortedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(abortedEvent.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(abortedEvent.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(abortedEvent.type(), is(EventType.TxAbortedEvent));
   }
 
   @Test
@@ -180,7 +179,7 @@ public class DefaultRecoveryTest {
       recoveryPolicy.apply(joinPoint, compensable, interceptor, omegaContext, parentTxId, 0);
       expectFailing(InvalidTransactionException.class);
     } catch (InvalidTransactionException e) {
-      assertThat(e.getMessage().contains("Abort sub transaction"), is(true));
+        MatcherAssert.assertThat(e.getMessage().contains("Abort sub transaction"), is(true));
     } catch (Throwable throwable) {
       fail("unexpected exception throw: " + throwable);
     }
@@ -197,12 +196,12 @@ public class DefaultRecoveryTest {
 
     TxEvent startedEvent = messages.get(0);
 
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(localTxId));
-    assertThat(startedEvent.parentTxId(), is(parentTxId));
-    assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
-    assertThat(startedEvent.forwardRetries(), is(retries));
-    assertThat(startedEvent.retryMethod(), is(this.getClass().getDeclaredMethod("doNothing").toString()));
+      MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(startedEvent.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(startedEvent.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(startedEvent.type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(startedEvent.forwardRetries(), is(retries));
+      MatcherAssert.assertThat(startedEvent.retryMethod(), is(this.getClass().getDeclaredMethod("doNothing").toString()));
   }
 
   private String doNothing() {

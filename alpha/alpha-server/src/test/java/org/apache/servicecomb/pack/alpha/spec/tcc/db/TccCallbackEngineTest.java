@@ -17,25 +17,16 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-
 import io.grpc.stub.StreamObserver;
-import java.util.UUID;
-
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.OmegaCallbacksRegistry;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.TccCallbackEngine;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.service.TccTxEventService;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -43,6 +34,15 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {TccApplication.class},
@@ -122,7 +122,7 @@ public class TccCallbackEngineTest {
     tccTxEventService.onParticipationStartedEvent(participationStartedEvent);
     tccTxEventService.onParticipationEndedEvent(participatedEvent);
     boolean result = tccCallbackEngine.execute(tccEndEvent);
-    assertThat(result, is(false));
+      MatcherAssert.assertThat(result, is(false));
 
     Thread.sleep(1000);
     verify(responseObserver).onNext(any());
@@ -130,7 +130,7 @@ public class TccCallbackEngineTest {
     try {
       OmegaCallbacksRegistry.retrieve(serviceName, instanceId);
     } catch (Exception ex) {
-      assertThat(ex.getMessage().startsWith("No such omega callback found for service"), is(true));
+        MatcherAssert.assertThat(ex.getMessage().startsWith("No such omega callback found for service"), is(true));
     }
   }
 
@@ -143,7 +143,7 @@ public class TccCallbackEngineTest {
     tccTxEventService.onParticipationStartedEvent(participationStartedEvent);
     tccTxEventService.onParticipationEndedEvent(participatedEvent);
     boolean result = tccCallbackEngine.execute(tccEndEvent);
-    assertThat(result, is(false));
+      MatcherAssert.assertThat(result, is(false));
 
     Thread.sleep(1000);
 

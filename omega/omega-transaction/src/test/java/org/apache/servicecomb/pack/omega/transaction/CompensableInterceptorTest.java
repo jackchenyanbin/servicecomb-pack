@@ -17,24 +17,23 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static java.util.Arrays.asList;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
+import org.apache.servicecomb.pack.common.EventType;
+import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
+import org.apache.servicecomb.pack.omega.context.IdGenerator;
+import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
-import org.apache.servicecomb.pack.common.EventType;
-import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
-import org.apache.servicecomb.pack.omega.context.IdGenerator;
-import org.apache.servicecomb.pack.omega.context.OmegaContext;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static java.util.Arrays.asList;
+import static org.hamcrest.core.Is.is;
 
 public class CompensableInterceptorTest {
 
@@ -102,19 +101,19 @@ public class CompensableInterceptorTest {
 
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.forwardRetries(), is(forwardRetries));
-    assertThat(event.forwardTimeout(), is(forwardTimeout));
-    assertThat(event.reverseRetries(), is(reverseRetries));
-    assertThat(event.reverseTimeout(), is(reverseTimeout));
-    assertThat(event.timeout(), is(timeout));
-    assertThat(event.retryDelayInMilliseconds(), is(retryDelayInMilliseconds));
-    assertThat(event.retryMethod(), is(retryMethod));
-    assertThat(event.type(), is(EventType.TxStartedEvent));
-    assertThat(event.compensationMethod(), is(compensationMethod));
-    assertThat(asList(event.payloads()).contains(message), is(true));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.forwardRetries(), is(forwardRetries));
+      MatcherAssert.assertThat(event.forwardTimeout(), is(forwardTimeout));
+      MatcherAssert.assertThat(event.reverseRetries(), is(reverseRetries));
+      MatcherAssert.assertThat(event.reverseTimeout(), is(reverseTimeout));
+      MatcherAssert.assertThat(event.timeout(), is(timeout));
+      MatcherAssert.assertThat(event.retryDelayInMilliseconds(), is(retryDelayInMilliseconds));
+      MatcherAssert.assertThat(event.retryMethod(), is(retryMethod));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(compensationMethod));
+      MatcherAssert.assertThat(asList(event.payloads()).contains(message), is(true));
   }
 
   @Test
@@ -123,12 +122,12 @@ public class CompensableInterceptorTest {
 
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.type(), is(EventType.TxEndedEvent));
-    assertThat(event.compensationMethod(), is(compensationMethod));
-    assertThat(event.payloads().length, is(0));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxEndedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(compensationMethod));
+      MatcherAssert.assertThat(event.payloads().length, is(0));
   }
 
   @Test
@@ -137,10 +136,10 @@ public class CompensableInterceptorTest {
 
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(localTxId));
-    assertThat(event.parentTxId(), is(parentTxId));
-    assertThat(event.type(), is(EventType.TxAbortedEvent));
-    assertThat(event.compensationMethod(), is(compensationMethod));
+      MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.parentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(event.type(), is(EventType.TxAbortedEvent));
+      MatcherAssert.assertThat(event.compensationMethod(), is(compensationMethod));
   }
 }

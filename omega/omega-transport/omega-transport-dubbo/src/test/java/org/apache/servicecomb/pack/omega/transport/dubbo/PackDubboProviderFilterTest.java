@@ -15,21 +15,20 @@ package org.apache.servicecomb.pack.omega.transport.dubbo;/*
  * limitations under the License.
  */
 
-import java.util.UUID;
-
+import org.apache.dubbo.rpc.Invocation;
+import org.apache.dubbo.rpc.Invoker;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
-import org.apache.dubbo.rpc.Invocation;
-import org.apache.dubbo.rpc.Invoker;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
-import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -64,16 +63,16 @@ public class PackDubboProviderFilterTest {
       // Just verify the context setting
       @Override
       public Void answer(InvocationOnMock invocation) throws Throwable {
-        assertThat(omegaContext.globalTxId(), is(globalTxId));
-        assertThat(omegaContext.localTxId(), is(localTxId));
+          MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+          MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
         return null;
       }
     }).when(invoker).invoke(invocation);
 
     filter.invoke(invoker, invocation);
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 
   @Test
@@ -83,8 +82,8 @@ public class PackDubboProviderFilterTest {
 
     filter.invoke(invoker, invocation);
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 
 }

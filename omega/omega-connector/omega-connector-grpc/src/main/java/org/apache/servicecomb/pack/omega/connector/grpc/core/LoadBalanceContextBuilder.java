@@ -18,14 +18,26 @@
 package org.apache.servicecomb.pack.omega.connector.grpc.core;
 
 import com.google.common.base.Optional;
+import io.grpc.CallOptions;
+import io.grpc.Channel;
+import io.grpc.ClientCall;
+import io.grpc.ClientInterceptor;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import io.grpc.MethodDescriptor;
 import io.grpc.netty.GrpcSslContexts;
 import io.grpc.netty.NegotiationType;
 import io.grpc.netty.NettyChannelBuilder;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProvider;
+import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
+import org.apache.servicecomb.pack.omega.connector.grpc.saga.GrpcSagaClientMessageSender;
+import org.apache.servicecomb.pack.omega.connector.grpc.tcc.GrpcTccClientMessageSender;
+import org.apache.servicecomb.pack.omega.context.ServiceConfig;
+import org.apache.servicecomb.pack.omega.transaction.MessageSender;
+
+import javax.net.ssl.SSLException;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -34,13 +46,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.net.ssl.SSLException;
-
-import org.apache.servicecomb.pack.omega.connector.grpc.saga.GrpcSagaClientMessageSender;
-import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
-import org.apache.servicecomb.pack.omega.connector.grpc.tcc.GrpcTccClientMessageSender;
-import org.apache.servicecomb.pack.omega.context.ServiceConfig;
-import org.apache.servicecomb.pack.omega.transaction.MessageSender;
 
 public class LoadBalanceContextBuilder {
 
@@ -84,14 +89,44 @@ public class LoadBalanceContextBuilder {
 
   private ManagedChannel buildChannel(String address, Optional<SslContext> sslContext) {
     if (sslContext.isPresent()) {
-      return NettyChannelBuilder.forTarget(address)
+      NettyChannelBuilder channelBuilder = NettyChannelBuilder.forTarget(address)
           .negotiationType(NegotiationType.TLS)
-          .sslContext(sslContext.get())
-          .build();
+              .sslContext(sslContext.get());
+      if (clusterConfig.getMaxMessageSize() > 0) {
+        channelBuilder.maxInboundMessageSize(clusterConfig.getMaxMessageSize());
+      }
+      applyCompression(channelBuilder);
+      return channelBuilder.build();
     } else {
-      return ManagedChannelBuilder
-          .forTarget(address).usePlaintext()
-          .build();
+      ManagedChannelBuilder<?> channelBuilder = ManagedChannelBuilder
+              .forTarget(address).usePlaintext();
+      if (clusterConfig.getMaxMessageSize() > 0) {
+        channelBuilder.maxInboundMessageSize(clusterConfig.getMaxMessageSize());
+      }
+      applyCompression(channelBuilder);
+      return channelBuilder.build();
+    }
+  }
+
+  private void applyCompression(ManagedChannelBuilder<?> channelBuilder) {
+    String compression = clusterConfig.getCompression();
+    if (compression != null && !compression.isEmpty()) {
+      channelBuilder.intercept(new CompressionInterceptor(compression));
+    }
+  }
+
+  private static final class CompressionInterceptor implements ClientInterceptor {
+
+    private final String compression;
+
+    CompressionInterceptor(String compression) {
+      this.compression = compression;
+    }
+
+    @Override
+    public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
+            MethodDescriptor<ReqT, RespT> method, CallOptions callOptions, Channel next) {
+      return next.newCall(method, callOptions.withCompression(compression));
     }
   }
 

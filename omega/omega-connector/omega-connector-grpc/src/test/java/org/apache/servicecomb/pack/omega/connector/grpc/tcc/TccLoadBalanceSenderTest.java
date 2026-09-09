@@ -17,35 +17,15 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc.tcc;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import io.grpc.netty.NettyServerBuilder;
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Queue;
-import java.util.concurrent.Callable;
-import java.util.concurrent.TimeUnit;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.contract.grpc.GrpcParticipationStartedEvent;
-import org.apache.servicecomb.pack.omega.connector.grpc.LoadBalanceSenderTestBase;
 import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
+import org.apache.servicecomb.pack.omega.connector.grpc.LoadBalanceSenderTestBase;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.FastestSender;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContext;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContextBuilder;
@@ -61,6 +41,7 @@ import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent
 import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
 import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
 import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.Is;
 import org.junit.After;
 import org.junit.AfterClass;
@@ -68,6 +49,26 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.Callable;
+import java.util.concurrent.TimeUnit;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
   private final AlphaClusterConfig clusterConfig = mock(AlphaClusterConfig.class);
@@ -152,8 +153,8 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
   @Test
   public void participatedSucceed() {
     Iterator<Long> iterator = loadContext.getSenders().values().iterator();
-    assertThat(iterator.next(), is(0L));
-    assertThat(iterator.next(), is(0L));
+      MatcherAssert.assertThat(iterator.next(), is(0L));
+      MatcherAssert.assertThat(iterator.next(), is(0L));
 
     Iterator<MessageSender> keySet = loadContext.getSenders().keySet().iterator();
     loadContext.getSenders().put(keySet.next(), Long.MAX_VALUE);
@@ -161,20 +162,20 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
 
     // assert expected message sender
     TccMessageSender actualSender = tccLoadBalanceSender.pickMessageSender();
-    assertThat(actualSender.target(), is(expectSender.target()));
+      MatcherAssert.assertThat(actualSender.target(), is(expectSender.target()));
 
     AlphaResponse response = tccLoadBalanceSender.participationStart(participationStartedEvent);
-    assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
-    assertThat(response.aborted(), is(false));
+      MatcherAssert.assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
+      MatcherAssert.assertThat(response.aborted(), is(false));
 
     Integer expectPort = Integer.valueOf(expectSender.target().split(":")[1]);
     GrpcParticipationStartedEvent result = (GrpcParticipationStartedEvent) eventsMap.get(expectPort).poll();
-    assertThat(result.getGlobalTxId(), is(globalTxId));
-    assertThat(result.getCancelMethod(), is(cancelMethod));
-    assertThat(result.getConfirmMethod(), is(confirmMethod));
-    assertThat(result.getServiceName(), is(serviceName));
-    assertThat(result.getInstanceId(), is(serviceConfig.instanceId()));
-    assertThat(result.getParentTxId(), is(parentTxId));
+      MatcherAssert.assertThat(result.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(result.getCancelMethod(), is(cancelMethod));
+      MatcherAssert.assertThat(result.getConfirmMethod(), is(confirmMethod));
+      MatcherAssert.assertThat(result.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(result.getInstanceId(), is(serviceConfig.instanceId()));
+      MatcherAssert.assertThat(result.getParentTxId(), is(parentTxId));
     //assertThat(result.getStatus(), is(TransactionStatus.Succeed.name()));
   }
 
@@ -187,19 +188,19 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
         return connected.get(8080).size() == 1 && connected.get(8090).size() == 1;
       }
     });
-    assertThat((connected.get(8080).size() == 1 && connected.get(8090).size() == 1), is(true));
+      MatcherAssert.assertThat((connected.get(8080).size() == 1 && connected.get(8090).size() == 1), is(true));
 
     // due to 8090 is slow than 8080, so 8080 will be routed with 2 times.
     tccLoadBalanceSender.participationStart(participationStartedEvent);
     tccLoadBalanceSender.participationStart(participationStartedEvent);
     tccLoadBalanceSender.participationStart(participationStartedEvent);
-    assertThat(eventsMap.get(8080).size(), is(2));
-    assertThat(eventsMap.get(8090).size(), is(1));
+      MatcherAssert.assertThat(eventsMap.get(8080).size(), is(2));
+      MatcherAssert.assertThat(eventsMap.get(8090).size(), is(1));
 
     // when 8080 was shutdown, request will be routed to 8090 automatically.
     servers.get(8080).shutdownNow();
     tccLoadBalanceSender.participationStart(participationStartedEvent);
-    assertThat(eventsMap.get(8090).size(), is(2));
+      MatcherAssert.assertThat(eventsMap.get(8090).size(), is(2));
 
     // when 8080 was recovery, it will be routed again.
     startServerOnPort(8080);
@@ -210,7 +211,7 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
       }
     });
     tccLoadBalanceSender.participationStart(participationStartedEvent);
-    assertThat(eventsMap.get(8080).size(), is(3));
+      MatcherAssert.assertThat(eventsMap.get(8080).size(), is(3));
   }
 
   @Test
@@ -222,7 +223,7 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
         return connected.get(8080).size() == 1 && connected.get(8090).size() == 1;
       }
     });
-    assertThat((connected.get(8080).size() == 1 && connected.get(8090).size() == 1), is(true));
+      MatcherAssert.assertThat((connected.get(8080).size() == 1 && connected.get(8090).size() == 1), is(true));
 
     for (Server each : servers.values()) {
       each.shutdownNow();
@@ -231,7 +232,7 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
     try {
       tccLoadBalanceSender.participationStart(participationStartedEvent);
     } catch (OmegaException ex) {
-      assertThat(ex.getMessage().endsWith("all alpha server is down."), is(true));
+        MatcherAssert.assertThat(ex.getMessage().endsWith("all alpha server is down."), is(true));
     }
     for (Integer each : ports) {
       startServerOnPort(each);
@@ -261,7 +262,7 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
           await().atLeast(1, SECONDS);
           tccLoadBalanceSender.participationStart(participationStartedEvent);
         } catch (OmegaException e) {
-          assertThat(e.getMessage().endsWith("interruption"), Is.is(true));
+            MatcherAssert.assertThat(e.getMessage().endsWith("interruption"), Is.is(true));
         }
       }
     });
@@ -274,24 +275,24 @@ public class TccLoadBalanceSenderTest extends LoadBalanceSenderTestBase {
   public void TccStartSucceed() {
     TccMessageSender actualSender = tccLoadBalanceSender.pickMessageSender();
     AlphaResponse response = tccLoadBalanceSender.tccTransactionStart(tccStartedEvent);
-    assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
-    assertThat(response.aborted(), is(false));
+      MatcherAssert.assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
+      MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
   public void TccEndSucceed() {
     TccMessageSender actualSender = tccLoadBalanceSender.pickMessageSender();
     AlphaResponse response = tccLoadBalanceSender.tccTransactionStop(tccEndedEvent);
-    assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
-    assertThat(response.aborted(), is(false));
+      MatcherAssert.assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
+      MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test
   public void TccCoordinatedSucceed() {
     TccMessageSender actualSender = tccLoadBalanceSender.pickMessageSender();
     AlphaResponse response = tccLoadBalanceSender.coordinate(coordinatedEvent);
-    assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
-    assertThat(response.aborted(), is(false));
+      MatcherAssert.assertThat(loadContext.getSenders().get(actualSender), greaterThan(0L));
+      MatcherAssert.assertThat(response.aborted(), is(false));
   }
 
   @Test

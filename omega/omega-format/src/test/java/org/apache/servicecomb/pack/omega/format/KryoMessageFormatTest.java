@@ -17,11 +17,11 @@
 
 package org.apache.servicecomb.pack.omega.format;
 
-import static org.hamcrest.Matchers.instanceOf;
-import static org.junit.Assert.assertThat;
-
+import org.hamcrest.MatcherAssert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import static org.hamcrest.Matchers.instanceOf;
 
 public class KryoMessageFormatTest extends MessageFormatTestBase {
 
@@ -36,6 +36,6 @@ public class KryoMessageFormatTest extends MessageFormatTestBase {
 
     Object[] message = format.deserialize(bytes);
 
-    assertThat(message[0], instanceOf(EmptyClass.class));
+      MatcherAssert.assertThat(message[0], instanceOf(EmptyClass.class));
   }
 }

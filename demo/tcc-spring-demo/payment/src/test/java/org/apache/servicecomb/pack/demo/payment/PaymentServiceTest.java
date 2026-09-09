@@ -17,14 +17,8 @@
 
 package org.apache.servicecomb.pack.demo.payment;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.fail;
-
-
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsNull;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,6 +26,9 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 
 @RunWith(SpringRunner.class)
 // disable the omega to avoid the connection of Alpha
@@ -71,16 +68,16 @@ public class PaymentServiceTest {
     payment.setUserName("UserA");
     payment.setAmount(10);
     paymentService.pay(payment);
-    assertThat(paymentService.getAccount(payment).getCredit(), is(50));
-    assertThat(paymentService.getAccount(payment).getBalance(), is(100));
-    assertThat(paymentService.getAllTransactions().size(), is(1));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(50));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getBalance(), is(100));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(1));
 
     paymentService.confirm(payment);
-    assertThat(payment.isCancelled(), is(false));
-    assertThat(payment.isConfirmed(), is(true));
-    assertThat(paymentService.getAccount(payment).getCredit(), is(50));
-    assertThat(paymentService.getAccount(payment).getBalance(), is(90));
-    assertThat(payment.getBalance(), is(90));
+      MatcherAssert.assertThat(payment.isCancelled(), is(false));
+      MatcherAssert.assertThat(payment.isConfirmed(), is(true));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(50));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getBalance(), is(90));
+      MatcherAssert.assertThat(payment.getBalance(), is(90));
   }
 
   @Test
@@ -89,17 +86,17 @@ public class PaymentServiceTest {
     payment.setUserName("UserB");
     payment.setAmount(10);
     paymentService.pay(payment);
-    assertThat(payment.getBalance(), IsNull.nullValue());
-    assertThat(paymentService.getAccount(payment).getCredit(), is(0));
-    assertThat(paymentService.getAccount(payment).getBalance(), is(10));
-    assertThat(paymentService.getAllTransactions().size(), is(1));
+      MatcherAssert.assertThat(payment.getBalance(), IsNull.nullValue());
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(0));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getBalance(), is(10));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(1));
 
     paymentService.confirm(payment);
-    assertThat(payment.isCancelled(), is(false));
-    assertThat(payment.isConfirmed(), is(true));
-    assertThat(paymentService.getAccount(payment).getCredit(), is(0));
-    assertThat(paymentService.getAccount(payment).getBalance(), is(0));
-    assertThat(payment.getBalance(), is(0));
+      MatcherAssert.assertThat(payment.isCancelled(), is(false));
+      MatcherAssert.assertThat(payment.isConfirmed(), is(true));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(0));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getBalance(), is(0));
+      MatcherAssert.assertThat(payment.getBalance(), is(0));
   }
 
 
@@ -112,9 +109,9 @@ public class PaymentServiceTest {
       paymentService.pay(payment);
       fail("Expect exception here");
     } catch (Exception ex) {
-      assertThat(ex.getMessage(), is("Cannot find the account!"));
+        MatcherAssert.assertThat(ex.getMessage(), is("Cannot find the account!"));
     }
-    assertThat(paymentService.getAllTransactions().size(), is(0));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(0));
   }
 
   @Test
@@ -125,9 +122,9 @@ public class PaymentServiceTest {
       paymentService.pay(payment);
       fail("Expect exception here");
     } catch (Exception ex) {
-      assertThat(ex.getMessage(), is("Insufficient funds!"));
+        MatcherAssert.assertThat(ex.getMessage(), is("Insufficient funds!"));
     }
-    assertThat(paymentService.getAllTransactions().size(), is(0));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(0));
   }
 
   @Test
@@ -136,15 +133,15 @@ public class PaymentServiceTest {
     payment.setId(1);
     payment.setAmount(10);
     paymentService.pay(payment);
-    assertThat(paymentService.getAccount(payment).getCredit(), is(50));
-    assertThat(paymentService.getAllTransactions().size(), is(1));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(50));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(1));
 
     paymentService.cancel(payment);
-    assertThat(payment.isCancelled(), is(true));
-    assertThat(payment.isConfirmed(), is(false));
-    assertThat(paymentService.getAllTransactions().size(), is(1));
-    assertThat(paymentService.getAccount(payment).getCredit(), is(60));
-    assertThat(paymentService.getAccount(payment).getBalance(), is(100));
+      MatcherAssert.assertThat(payment.isCancelled(), is(true));
+      MatcherAssert.assertThat(payment.isConfirmed(), is(false));
+      MatcherAssert.assertThat(paymentService.getAllTransactions().size(), is(1));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getCredit(), is(60));
+      MatcherAssert.assertThat(paymentService.getAccount(payment).getBalance(), is(100));
   }
 
 }

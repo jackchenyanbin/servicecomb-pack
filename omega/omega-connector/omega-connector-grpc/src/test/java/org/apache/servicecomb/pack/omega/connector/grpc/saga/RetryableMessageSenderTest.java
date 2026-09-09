@@ -17,24 +17,24 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc.saga;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-
 import org.apache.servicecomb.pack.omega.transaction.MessageSender;
 import org.apache.servicecomb.pack.omega.transaction.OmegaException;
 import org.apache.servicecomb.pack.omega.transaction.SagaMessageSender;
 import org.apache.servicecomb.pack.omega.transaction.SagaStartedEvent;
 import org.apache.servicecomb.pack.omega.transaction.TxEvent;
 import org.apache.servicecomb.pack.omega.transaction.TxStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.junit.Test;
+
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class RetryableMessageSenderTest {
   @SuppressWarnings("unchecked")
@@ -65,7 +65,7 @@ public class RetryableMessageSenderTest {
       messageSender.send(event);
       expectFailing(OmegaException.class);
     } catch (OmegaException e) {
-      assertThat(e.getMessage(),
+        MatcherAssert.assertThat(e.getMessage(),
           is("Failed to process subsequent requests because no alpha server is available"));
     }
   }
@@ -79,7 +79,7 @@ public class RetryableMessageSenderTest {
           messageSender.send(event);
           expectFailing(OmegaException.class);
         } catch (OmegaException e) {
-          assertThat(e.getMessage().endsWith("interruption"), is(true));
+            MatcherAssert.assertThat(e.getMessage().endsWith("interruption"), is(true));
         }
       }
     });

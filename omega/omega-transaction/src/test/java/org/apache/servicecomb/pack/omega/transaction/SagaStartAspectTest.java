@@ -17,16 +17,6 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.CoreMatchers.nullValue;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import org.apache.servicecomb.pack.common.EventType;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.AlphaMetas;
@@ -35,9 +25,19 @@ import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.annotations.SagaStart;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.when;
 
 public class SagaStartAspectTest {
   private final List<TxEvent> messages = new ArrayList<>();
@@ -99,20 +99,20 @@ public class SagaStartAspectTest {
 
     TxEvent startedEvent = messages.get(0);
 
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(globalTxId));
-    assertThat(startedEvent.parentTxId(), is(nullValue()));
-    assertThat(startedEvent.type(), is(EventType.SagaStartedEvent));
+    MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(startedEvent.type(), is(EventType.SagaStartedEvent));
 
     TxEvent endedEvent = messages.get(1);
 
-    assertThat(endedEvent.globalTxId(), is(globalTxId));
-    assertThat(endedEvent.localTxId(), is(globalTxId));
-    assertThat(endedEvent.parentTxId(), is(nullValue()));
-    assertThat(endedEvent.type(), is(EventType.SagaEndedEvent));
+    MatcherAssert.assertThat(endedEvent.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(endedEvent.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(endedEvent.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(endedEvent.type(), is(EventType.SagaEndedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 
   @Test
@@ -122,16 +122,16 @@ public class SagaStartAspectTest {
     aspect = new SagaStartAspect(sender, omegaContext);
 
     aspect.advise(joinPoint, sagaStart);
-    assertThat(messages.size(), is(1));
+    MatcherAssert.assertThat(messages.size(), is(1));
     TxEvent startedEvent = messages.get(0);
 
-    assertThat(startedEvent.globalTxId(), is(globalTxId));
-    assertThat(startedEvent.localTxId(), is(globalTxId));
-    assertThat(startedEvent.parentTxId(), is(nullValue()));
-    assertThat(startedEvent.type(), is(EventType.SagaStartedEvent));
+    MatcherAssert.assertThat(startedEvent.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(startedEvent.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(startedEvent.type(), is(EventType.SagaStartedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 
   @Test
@@ -146,26 +146,26 @@ public class SagaStartAspectTest {
       aspect.advise(joinPoint, sagaStart);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e, is(oops));
+      MatcherAssert.assertThat(e, is(oops));
     }
 
-    assertThat(messages.size(), is(2));
+    MatcherAssert.assertThat(messages.size(), is(2));
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(globalTxId));
-    assertThat(event.parentTxId(), is(nullValue()));
-    assertThat(event.type(), is(EventType.SagaStartedEvent));
+    MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(event.type(), is(EventType.SagaStartedEvent));
 
     event = messages.get(1);
-    
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(globalTxId));
-    assertThat(event.parentTxId(), is(nullValue()));
-    assertThat(event.type(), is(EventType.TxAbortedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+    MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(event.type(), is(EventType.TxAbortedEvent));
+
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
   }
 
   @Test
@@ -180,26 +180,72 @@ public class SagaStartAspectTest {
       aspect.advise(joinPoint, sagaStart);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e, is(oops));
+      MatcherAssert.assertThat(e, is(oops));
     }
 
-    assertThat(messages.size(), is(2));
+    MatcherAssert.assertThat(messages.size(), is(2));
     TxEvent event = messages.get(0);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(globalTxId));
-    assertThat(event.parentTxId(), is(nullValue()));
-    assertThat(event.type(), is(EventType.SagaStartedEvent));
+    MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(event.type(), is(EventType.SagaStartedEvent));
 
     event = messages.get(1);
 
-    assertThat(event.globalTxId(), is(globalTxId));
-    assertThat(event.localTxId(), is(globalTxId));
-    assertThat(event.parentTxId(), is(nullValue()));
-    assertThat(event.type(), is(EventType.SagaAbortedEvent));
+    MatcherAssert.assertThat(event.globalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.localTxId(), is(globalTxId));
+    MatcherAssert.assertThat(event.parentTxId(), is(nullValue()));
+    MatcherAssert.assertThat(event.type(), is(EventType.SagaAbortedEvent));
 
-    assertThat(omegaContext.globalTxId(), is(nullValue()));
-    assertThat(omegaContext.localTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.globalTxId(), is(nullValue()));
+    MatcherAssert.assertThat(omegaContext.localTxId(), is(nullValue()));
+  }
+
+  @Test
+  public void useGlobalDefaultTimeoutFromPropertiesWhenAnnotationNotSet() throws Throwable {
+    when(sagaStart.timeout()).thenReturn(-1);
+    OmegaTransactionProperties properties = new OmegaTransactionProperties();
+    properties.getSaga().setDefaultTimeout(30);
+
+    omegaContext = new OmegaContext(idGenerator);
+    aspect = new SagaStartAspect(sender, omegaContext, properties);
+    aspect.advise(joinPoint, sagaStart);
+
+    MatcherAssert.assertThat(messages.get(0).timeout(), is(30));
+  }
+
+  @Test
+  public void annotationTimeoutTakesPrecedenceOverGlobalDefault() throws Throwable {
+    when(sagaStart.timeout()).thenReturn(10);
+    OmegaTransactionProperties properties = new OmegaTransactionProperties();
+    properties.getSaga().setDefaultTimeout(30);
+
+    omegaContext = new OmegaContext(idGenerator);
+    aspect = new SagaStartAspect(sender, omegaContext, properties);
+    aspect.advise(joinPoint, sagaStart);
+
+    MatcherAssert.assertThat(messages.get(0).timeout(), is(10));
+  }
+
+  @Test
+  public void reflectRefreshedGlobalDefaultTimeout() throws Throwable {
+    when(sagaStart.timeout()).thenReturn(-1);
+    OmegaTransactionProperties properties = new OmegaTransactionProperties();
+    properties.getSaga().setDefaultTimeout(30);
+
+    omegaContext = new OmegaContext(idGenerator);
+    aspect = new SagaStartAspect(sender, omegaContext, properties);
+
+    aspect.advise(joinPoint, sagaStart);
+    MatcherAssert.assertThat(messages.get(0).timeout(), is(30));
+
+    // simulate a Nacos config hot reload: the same properties instance is rebound with a new value
+    messages.clear();
+    properties.getSaga().setDefaultTimeout(60);
+
+    aspect.advise(joinPoint, sagaStart);
+    MatcherAssert.assertThat(messages.get(0).timeout(), is(60));
   }
 
   private String doNothing() {

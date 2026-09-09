@@ -17,6 +17,18 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
+import org.apache.servicecomb.pack.common.EventType;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.stream.Collectors;
+
 import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
 import static java.util.Collections.emptyList;
 import static org.apache.servicecomb.pack.common.EventType.SagaEndedEvent;
@@ -27,18 +39,6 @@ import static org.apache.servicecomb.pack.common.EventType.TxEndedEvent;
 import static org.apache.servicecomb.pack.common.EventType.TxStartedEvent;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-
-import java.util.Deque;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedDeque;
-import java.util.stream.Collectors;
-
-import org.apache.servicecomb.pack.common.EventType;
-import org.junit.Before;
-import org.junit.Test;
 
 public class TxConsistentServiceTest {
   private final Deque<TxEvent> events = new ConcurrentLinkedDeque<>();
@@ -116,7 +116,7 @@ public class TxConsistentServiceTest {
       consistentService.handle(event);
     }
 
-    assertThat(this.events, contains(events));
+    MatcherAssert.assertThat(this.events, contains(events));
   }
 
   @Test
@@ -129,7 +129,7 @@ public class TxConsistentServiceTest {
 
     consistentService.handle(event);
 
-    assertThat(events.size(), is(2));
+    MatcherAssert.assertThat(events.size(), is(2));
   }
 
   @Test
@@ -142,7 +142,7 @@ public class TxConsistentServiceTest {
 
     consistentService.handle(event);
 
-    assertThat(events.size(), is(2));
+    MatcherAssert.assertThat(events.size(), is(2));
   }
 
   private TxEvent newEvent(EventType eventType) {

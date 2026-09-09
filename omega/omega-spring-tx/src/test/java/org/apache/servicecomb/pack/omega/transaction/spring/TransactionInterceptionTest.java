@@ -17,6 +17,40 @@
 
 package org.apache.servicecomb.pack.omega.transaction.spring;
 
+import akka.actor.AbstractLoggingActor;
+import akka.actor.ActorRef;
+import akka.actor.ActorSystem;
+import akka.actor.Props;
+import akka.japi.Creator;
+import akka.japi.pf.FI.UnitApply;
+import io.reactivex.Flowable;
+import io.reactivex.functions.Consumer;
+import io.reactivex.schedulers.Schedulers;
+import org.apache.servicecomb.pack.omega.context.IdGenerator;
+import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.apache.servicecomb.pack.omega.transaction.MessageHandler;
+import org.apache.servicecomb.pack.omega.transaction.TxAbortedEvent;
+import org.apache.servicecomb.pack.omega.transaction.TxCompensatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.TxEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.TxStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.spring.annotations.OmegaContextAware;
+import org.hamcrest.MatcherAssert;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+
 import static akka.actor.ActorRef.noSender;
 import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
 import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
@@ -29,41 +63,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.when;
-
-import akka.actor.AbstractLoggingActor;
-import akka.actor.ActorRef;
-import akka.actor.ActorSystem;
-import akka.actor.Props;
-import akka.japi.Creator;
-import akka.japi.pf.FI.UnitApply;
-import io.reactivex.Flowable;
-import io.reactivex.functions.Consumer;
-import io.reactivex.schedulers.Schedulers;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import org.apache.servicecomb.pack.omega.context.IdGenerator;
-import org.apache.servicecomb.pack.omega.context.OmegaContext;
-import org.apache.servicecomb.pack.omega.transaction.TxCompensateAckSucceedEvent;
-import org.apache.servicecomb.pack.omega.transaction.spring.annotations.OmegaContextAware;
-import org.apache.servicecomb.pack.omega.transaction.MessageHandler;
-import org.apache.servicecomb.pack.omega.transaction.TxAbortedEvent;
-import org.apache.servicecomb.pack.omega.transaction.TxCompensatedEvent;
-import org.apache.servicecomb.pack.omega.transaction.TxEndedEvent;
-import org.apache.servicecomb.pack.omega.transaction.TxStartedEvent;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(properties = {
@@ -149,7 +149,7 @@ public class TransactionInterceptionTest {
     );
 
     User actual = userRepository.findByUsername(user.username());
-    assertThat(actual, is(user));
+      MatcherAssert.assertThat(actual, is(user));
   }
 
   @Test
@@ -182,8 +182,8 @@ public class TransactionInterceptionTest {
     messageHandler.onReceive(globalTxId, newLocalTxId, globalTxId, compensationMethod, user);
     messageHandler.onReceive(globalTxId, anotherLocalTxId, localTxId, compensationMethod, anotherUser);
 
-    assertThat(userRepository.findByUsername(user.username()), is(nullValue()));
-    assertThat(userRepository.findByUsername(anotherUser.username()), is(nullValue()));
+      MatcherAssert.assertThat(userRepository.findByUsername(user.username()), is(nullValue()));
+      MatcherAssert.assertThat(userRepository.findByUsername(anotherUser.username()), is(nullValue()));
 
     assertArrayEquals(
         new String[] {
@@ -208,22 +208,22 @@ public class TransactionInterceptionTest {
 //      fail("unexpected exception throw: " + e);
 //    }
 //
-//    assertThat(messages.size(), is(3));
+//    MatcherAssert.assertThat(messages.size(), is(3));
 //
-//    assertThat(messages.get(0),
+//    MatcherAssert.assertThat(messages.get(0),
 //        is(new TxStartedEvent(globalTxId, newLocalTxId, globalTxId, compensationMethod2, 0, retryMethod, 2, user, 1)
 //            .toString()));
 //
-//    assertThat(messages.get(1),
+//    MatcherAssert.assertThat(messages.get(1),
 //        is(new TxStartedEvent(globalTxId, newLocalTxId, globalTxId, compensationMethod2, 0, retryMethod, 1, user, 1)
 //            .toString()));
-//    assertThat(messages.get(2),
+//    MatcherAssert.assertThat(messages.get(2),
 //        is(new TxEndedEvent(globalTxId, newLocalTxId, globalTxId, compensationMethod2).toString()));
 //
-//    assertThat(userRepository.count(), is(1L));
+//    MatcherAssert.assertThat(userRepository.count(), is(1L));
 //    Iterable<User> users =  userRepository.findAll();
 //    for(User user: users ) {
-//      assertThat(user, is(this.user));
+//      MatcherAssert.assertThat(user, is(this.user));
 //    }
 //  }
 
@@ -233,22 +233,22 @@ public class TransactionInterceptionTest {
       userService.add(user, 3);
       expectFailing(IllegalStateException.class);
     } catch (IllegalStateException e) {
-      assertThat(e.getMessage(), is("Retry harder"));
+        MatcherAssert.assertThat(e.getMessage(), is("Retry harder"));
     }
 
-    assertThat(messages.size(), is(3));
-    assertThat(messages.get(0),
+      MatcherAssert.assertThat(messages.size(), is(3));
+      MatcherAssert.assertThat(messages.get(0),
         is(new TxStartedEvent(globalTxId, newLocalTxId, globalTxId, compensationMethod2, 0, retryMethod, 2, 0, 0, 0, 0, user, 3)
             .toString()));
 
-    assertThat(messages.get(1),
+      MatcherAssert.assertThat(messages.get(1),
         is(new TxStartedEvent(globalTxId, newLocalTxId, globalTxId, compensationMethod2, 0, retryMethod, 1, 0, 0, 0, 0, user, 3)
             .toString()));
 
     String abortedEvent2 = messages.get(2);
-    assertThat(abortedEvent2, allOf(containsString("TxAbortedEvent"), containsString("Retry harder")));
+      MatcherAssert.assertThat(abortedEvent2, allOf(containsString("TxAbortedEvent"), containsString("Retry harder")));
 
-    assertThat(userRepository.count(), is(0L));
+      MatcherAssert.assertThat(userRepository.count(), is(0L));
   }
 
   @Test
@@ -287,8 +287,8 @@ public class TransactionInterceptionTest {
     messageHandler.onReceive(globalTxId, newLocalTxId, globalTxId, compensationMethod, user);
     User actualUser = userRepository.findByUsername(user.username());
     assertNotNull(actualUser);
-    assertThat(actualUser.username(), is(username));
-    assertThat(actualUser.email(), is(email));
+      MatcherAssert.assertThat(actualUser.username(), is(username));
+      MatcherAssert.assertThat(actualUser.email(), is(email));
   }
 
   @Test

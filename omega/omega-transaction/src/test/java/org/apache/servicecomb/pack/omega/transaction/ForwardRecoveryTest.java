@@ -17,24 +17,6 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.Matchers.anyOf;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.Callable;
 import jakarta.transaction.InvalidTransactionException;
 import org.apache.servicecomb.pack.common.EventType;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
@@ -43,8 +25,27 @@ import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class ForwardRecoveryTest {
   private final List<TxEvent> messages = new ArrayList<>();
@@ -134,7 +135,7 @@ public class ForwardRecoveryTest {
       recoveryPolicy.apply(joinPoint, compensable, interceptor, omegaContext, parentTxId, 0);
       expectFailing(InvalidTransactionException.class);
     } catch (InvalidTransactionException e) {
-      assertThat(e.getMessage().contains("Abort sub transaction"), is(true));
+        MatcherAssert.assertThat(e.getMessage().contains("Abort sub transaction"), is(true));
     } catch (Throwable throwable) {
       fail("unexpected exception throw: " + throwable);
     }
@@ -152,7 +153,7 @@ public class ForwardRecoveryTest {
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
       //Sometimes thrown interrupt exception with CI
-      assertThat(e.getMessage(), anyOf(containsString("oops"),
+        MatcherAssert.assertThat(e.getMessage(), anyOf(containsString("oops"),
           containsString("Failed to handle tx because it is interrupted")));
     }
 
@@ -162,9 +163,9 @@ public class ForwardRecoveryTest {
         return messages.size() == 3;
       }
     });
-    assertThat(messages.get(0).type(), is(EventType.TxStartedEvent));
-    assertThat(messages.get(1).type(), is(EventType.TxStartedEvent));
-    assertThat(messages.get(2).type(), is(EventType.TxAbortedEvent));
+      MatcherAssert.assertThat(messages.get(0).type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(messages.get(1).type(), is(EventType.TxStartedEvent));
+      MatcherAssert.assertThat(messages.get(2).type(), is(EventType.TxAbortedEvent));
   }
   private String doNothing() {
     return "doNothing";

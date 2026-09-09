@@ -17,14 +17,14 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
-import java.util.Date;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import java.util.Date;
 
 @Entity
 @Table(name = "Command")
@@ -49,7 +49,7 @@ public class Command {
   @Version
   private long version;
 
-  Command() {
+  public Command() {
   }
 
   private Command(long id,

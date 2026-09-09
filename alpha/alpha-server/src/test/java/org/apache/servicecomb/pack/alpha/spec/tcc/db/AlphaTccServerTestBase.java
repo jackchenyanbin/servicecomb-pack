@@ -17,14 +17,31 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-
 import io.grpc.ManagedChannel;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.GrpcOmegaTccCallback;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.OmegaCallbacksRegistry;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.EventConverter;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.service.TccTxEventRepository;
+import org.apache.servicecomb.pack.common.TransactionStatus;
+import org.apache.servicecomb.pack.contract.grpc.GrpcAck;
+import org.apache.servicecomb.pack.contract.grpc.GrpcParticipationEndedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcParticipationStartedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccCoordinateCommand;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccCoordinatedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccTransactionEndedEvent;
+import org.apache.servicecomb.pack.contract.grpc.GrpcTccTransactionStartedEvent;
+import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc;
+import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceBlockingStub;
+import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceStub;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.Is;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Iterator;
 import java.util.List;
@@ -32,21 +49,11 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.GrpcOmegaTccCallback;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.OmegaCallbacksRegistry;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.EventConverter;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.service.TccTxEventRepository;
-import org.apache.servicecomb.pack.common.TransactionStatus;
-import org.apache.servicecomb.pack.contract.grpc.*;
-import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceBlockingStub;
-import org.apache.servicecomb.pack.contract.grpc.TccEventServiceGrpc.TccEventServiceStub;
-import org.hamcrest.core.Is;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.core.Is.is;
 
 public abstract class AlphaTccServerTestBase {
 
@@ -95,7 +102,7 @@ public abstract class AlphaTccServerTestBase {
   public void assertOnConnect() {
     asyncStub.onConnected(serviceConfig, commandStreamObserver);
     awaitUntilConnected();
-    assertThat(
+      MatcherAssert.assertThat(
         OmegaCallbacksRegistry.retrieve(serviceName, instanceId), is(instanceOf(
             GrpcOmegaTccCallback.class))
     );
@@ -105,7 +112,7 @@ public abstract class AlphaTccServerTestBase {
   public void assertOnDisConnect() {
     asyncStub.onConnected(serviceConfig, commandStreamObserver);
     awaitUntilConnected();
-    assertThat(
+      MatcherAssert.assertThat(
         OmegaCallbacksRegistry.retrieve(serviceName, instanceId), is(instanceOf(GrpcOmegaTccCallback.class))
     );
     blockingStub.onDisconnected(serviceConfig);
@@ -124,24 +131,24 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onTccTransactionStarted(newTxStart());
     blockingStub.onTccTransactionEnded(newTxEnd("Succeed"));
     List<TccTxEvent> events = tccTxEventRepository.findByGlobalTxId(globalTxId).get();
-    assertThat(events.size(),  is(2));
+      MatcherAssert.assertThat(events.size(), is(2));
 
     Iterator<TccTxEvent> iterator = events.iterator();
     TccTxEvent event = iterator.next();
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(localTxId));
-    assertThat(event.getInstanceId(), is(instanceId));
-    assertThat(event.getServiceName(), is(serviceName));
-    assertThat(event.getTxType(), Is.is(TccTxType.STARTED.name()));
-    assertThat(event.getStatus(), is(TransactionStatus.Succeed.name()));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.getInstanceId(), is(instanceId));
+      MatcherAssert.assertThat(event.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(event.getTxType(), Is.is(TccTxType.STARTED.name()));
+      MatcherAssert.assertThat(event.getStatus(), is(TransactionStatus.Succeed.name()));
 
     event = iterator.next();
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(localTxId));
-    assertThat(event.getInstanceId(), is(instanceId));
-    assertThat(event.getServiceName(), is(serviceName));
-    assertThat(event.getTxType(), is(TccTxType.ENDED.name()));
-    assertThat(event.getStatus(), is(TransactionStatus.Succeed.name()));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.getInstanceId(), is(instanceId));
+      MatcherAssert.assertThat(event.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(event.getTxType(), is(TccTxType.ENDED.name()));
+      MatcherAssert.assertThat(event.getStatus(), is(TransactionStatus.Succeed.name()));
   }
 
   @Test
@@ -152,26 +159,26 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onParticipationEnded(newParticipationEndedEvent("Succeed"));
     List<TccTxEvent> events = tccTxEventRepository.findByGlobalTxId(globalTxId).get();
 
-    assertThat(events.size(),  is(2));
+      MatcherAssert.assertThat(events.size(), is(2));
 
     TccTxEvent event = events.get(0);
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(localTxId));
-    assertThat(event.getInstanceId(), is(instanceId));
-    assertThat(event.getServiceName(), is(serviceName));
-    assertThat(event.getTxType(), is(TccTxType.P_TX_STATED.name()));
-    assertThat(EventConverter.getMethodName(event.getMethodInfo(), true), is(confirmMethod));
-    assertThat(EventConverter.getMethodName(event.getMethodInfo(), false), is(cancelMethod));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.getInstanceId(), is(instanceId));
+      MatcherAssert.assertThat(event.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(event.getTxType(), is(TccTxType.P_TX_STATED.name()));
+      MatcherAssert.assertThat(EventConverter.getMethodName(event.getMethodInfo(), true), is(confirmMethod));
+      MatcherAssert.assertThat(EventConverter.getMethodName(event.getMethodInfo(), false), is(cancelMethod));
 
     event = events.get(1);
-    assertThat(event.getGlobalTxId(), is(globalTxId));
-    assertThat(event.getLocalTxId(), is(localTxId));
-    assertThat(event.getInstanceId(), is(instanceId));
-    assertThat(event.getServiceName(), is(serviceName));
-    assertThat(event.getTxType(), is(TccTxType.P_TX_ENDED.name()));
-    assertThat(EventConverter.getMethodName(event.getMethodInfo(), true), is(confirmMethod));
-    assertThat(EventConverter.getMethodName(event.getMethodInfo(), false), is(cancelMethod));
-    assertThat(event.getStatus(), is("Succeed"));
+      MatcherAssert.assertThat(event.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(event.getLocalTxId(), is(localTxId));
+      MatcherAssert.assertThat(event.getInstanceId(), is(instanceId));
+      MatcherAssert.assertThat(event.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(event.getTxType(), is(TccTxType.P_TX_ENDED.name()));
+      MatcherAssert.assertThat(EventConverter.getMethodName(event.getMethodInfo(), true), is(confirmMethod));
+      MatcherAssert.assertThat(EventConverter.getMethodName(event.getMethodInfo(), false), is(cancelMethod));
+      MatcherAssert.assertThat(event.getStatus(), is("Succeed"));
   }
 
   @Test
@@ -184,14 +191,14 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onTccTransactionEnded(newTxEnd("Succeed"));
 
     await().atMost(2, SECONDS).until(() -> !receivedCommands.isEmpty());
-    assertThat(receivedCommands.size(), is(1));
+      MatcherAssert.assertThat(receivedCommands.size(), is(1));
     GrpcTccCoordinateCommand command = receivedCommands.poll();
-    assertThat(command.getMethod(), is("confirm"));
-    assertThat(command.getGlobalTxId(), is(globalTxId));
-    assertThat(command.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(command.getMethod(), is("confirm"));
+      MatcherAssert.assertThat(command.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(command.getServiceName(), is(serviceName));
 
     GrpcAck result = blockingStub.onTccCoordinated(newCoordinatedEvent("Succeed", "Confirm"));
-    assertThat(result.getAborted(), is(false));
+      MatcherAssert.assertThat(result.getAborted(), is(false));
   }
 
   @Test
@@ -204,12 +211,12 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onTccTransactionEnded(newTxEnd("Failed"));
 
     await().atMost(2, SECONDS).until(() -> !receivedCommands.isEmpty());
-    assertThat(receivedCommands.size(), is(1));
+      MatcherAssert.assertThat(receivedCommands.size(), is(1));
     GrpcTccCoordinateCommand command = receivedCommands.poll();
-    assertThat(command.getMethod(), is("cancel"));
-    assertThat(command.getGlobalTxId(), is(globalTxId));
-    assertThat(command.getServiceName(), is(serviceName));
-    assertThat(commandStreamObserver.isCompleted(), is(false));
+      MatcherAssert.assertThat(command.getMethod(), is("cancel"));
+      MatcherAssert.assertThat(command.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(command.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(commandStreamObserver.isCompleted(), is(false));
   }
 
   @Test
@@ -222,7 +229,7 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onParticipationStarted(newParticipationStartedEvent());
     blockingStub.onParticipationEnded(newParticipationEndedEvent("Succeed"));
     GrpcAck result = blockingStub.onTccTransactionEnded(newTxEnd("Succeed"));
-    assertThat(result.getAborted(), is(true));
+      MatcherAssert.assertThat(result.getAborted(), is(true));
   }
 
   @Test
@@ -236,8 +243,8 @@ public abstract class AlphaTccServerTestBase {
     blockingStub.onParticipationEnded(newParticipationEndedEvent("Succeed"));
     GrpcAck result = blockingStub.onTccTransactionEnded(newTxEnd("Succeed"));
 
-    assertThat(result.getAborted(), is(true));
-    assertThat(OmegaCallbacksRegistry.getRegistry().get(serviceName).size(), is(0));
+      MatcherAssert.assertThat(result.getAborted(), is(true));
+      MatcherAssert.assertThat(OmegaCallbacksRegistry.getRegistry().get(serviceName).size(), is(0));
   }
 
   @Test
@@ -259,13 +266,13 @@ public abstract class AlphaTccServerTestBase {
     GrpcAck result = blockingStub.onTccTransactionEnded(newTxEnd("Succeed"));
 
     await().atMost(4, SECONDS).until(() -> !receivedCommands.isEmpty());
-    assertThat(receivedCommands.size(), is(1));
+      MatcherAssert.assertThat(receivedCommands.size(), is(1));
     GrpcTccCoordinateCommand command = receivedCommands.poll();
-    assertThat(command.getMethod(), is("confirm"));
-    assertThat(command.getGlobalTxId(), is(globalTxId));
-    assertThat(command.getServiceName(), is(serviceName));
+      MatcherAssert.assertThat(command.getMethod(), is("confirm"));
+      MatcherAssert.assertThat(command.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(command.getServiceName(), is(serviceName));
 
-    assertThat(result.getAborted(), is(false));
+      MatcherAssert.assertThat(result.getAborted(), is(false));
   }
 
   private GrpcParticipationStartedEvent newParticipationStartedEvent() {

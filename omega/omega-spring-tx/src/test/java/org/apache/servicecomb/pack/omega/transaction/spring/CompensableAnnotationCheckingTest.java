@@ -17,16 +17,16 @@
 
 package org.apache.servicecomb.pack.omega.transaction.spring;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.CoreMatchers.endsWith;
-import static org.hamcrest.CoreMatchers.startsWith;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-
+import org.hamcrest.MatcherAssert;
 import org.junit.Test;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.CoreMatchers.endsWith;
+import static org.hamcrest.CoreMatchers.startsWith;
+import static org.hamcrest.core.Is.is;
 
 public class CompensableAnnotationCheckingTest {
   @Test
@@ -42,7 +42,7 @@ public class CompensableAnnotationCheckingTest {
         expectFailing(BeanCreationException.class);
       }
     } catch (BeanCreationException e) {
-      assertThat(e.getCause().getMessage(), startsWith("No such Compensation method [none]"));
+        MatcherAssert.assertThat(e.getCause().getMessage(), startsWith("No such Compensation method [none]"));
     }
   }
 
@@ -59,7 +59,7 @@ public class CompensableAnnotationCheckingTest {
         expectFailing(BeanCreationException.class);
       }
     } catch (BeanCreationException e) {
-      assertThat(e.getCause().getMessage(), endsWith("the forward retries should not below -1."));
+        MatcherAssert.assertThat(e.getCause().getMessage(), endsWith("the forward retries should not below -1."));
     }
   }
 
@@ -76,7 +76,7 @@ public class CompensableAnnotationCheckingTest {
         expectFailing(BeanCreationException.class);
       }
     } catch (BeanCreationException e) {
-      assertThat(e.getCause().getMessage(),
+        MatcherAssert.assertThat(e.getCause().getMessage(),
           is("Only Executor, ExecutorService, and ScheduledExecutorService are supported for @OmegaContextAware"));
     }
   }

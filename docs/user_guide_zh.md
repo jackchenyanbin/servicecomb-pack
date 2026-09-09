@@ -310,6 +310,31 @@ public void bar() {
 
 与Saga的`@Compensable`一样，TCC的`@Participate`也支持[显式传递事务上下文](#explicit-tx-context-passing)，详情可参阅Saga章节。
 
+### 超时时间配置
+
+`@SagaStart` 和 `@TccStart` 都支持 `timeout`
+属性（单位：秒）。除了在每一个注解上单独设置之外，你还可以配置一个全局默认超时时间，当大多数事务使用相同超时时会非常方便。最终生效的超时时间按以下优先级解析：
+
+1. 注解上显式设置的 `timeout`（优先级最高）。
+2. 配置文件中的全局默认超时时间。
+3. `0`，表示事务永不超时。
+
+全局默认超时时间通过 `omega` 前缀在 `application.yaml` 中配置：
+
+```yaml
+omega:
+  saga:
+    default-timeout: 30   # @SagaStart 的全局默认超时时间，单位秒，0 表示永不超时
+  tcc:
+    default-timeout: 30   # @TccStart 的全局默认超时时间，单位秒，0 表示永不超时
+```
+
+例如，`@SagaStart`（未设置 `timeout`）会使用 `omega.saga.default-timeout`，而 `@SagaStart(timeout=10)` 无论配置如何都固定使用
+`10`。
+
+**注意:** 这些值以 `@ConfigurationProperties` 方式绑定，因此支持运行时热刷新（例如 Nacos 配置刷新）。刷新后的值会在下一次事务时立即生效，无需重启应用。
+
+**注意:** 当前 TCC 实现尚未真正启用超时，`omega.tcc.default-timeout` 仅用于保持配置的一致性。
 
 ## 如何运行
 1. 运行postgreSQL,
@@ -827,6 +852,74 @@ Alpha 使用 `alpha.feature.nativetransport=true` 开启JNI调用Socket Transpor
 
 [src-TransactionClientHttpRequestInterceptor]: ../omega/omega-transport/omega-transport-resttemplate/src/main/java/org/apache/servicecomb/pack/omega/transport/resttemplate/TransactionClientHttpRequestInterceptor.java
 [src-TransactionHandlerInterceptor]: ../omega/omega-transport/omega-transport-resttemplate/src/main/java/org/apache/servicecomb/pack/omega/transport/resttemplate/TransactionHandlerInterceptor.java
+
+## 数据归档
+
+Alpha 会将每一个 saga 事件保存到 `TxEvent` 表中，在长期运行的集群里该表会无限增长。Alpha 可以周期性地归档或清理 **已完成**
+的 saga 事务的历史数据，从而避免该表无限膨胀。当一个全局事务拥有 `SagaEndedEvent`
+时即视为已完成，并且只有已结束时间早于保留期的已完成全局事务才会被处理，因此正在进行中的 saga 永远不会被触碰。
+
+在 Alpha 侧通过 `alpha.spec.saga.db.archive` 相关属性开启并调整归档任务：
+
+```yaml
+alpha:
+  spec:
+    saga:
+      db:
+        archive:
+          enabled: true          # 是否开启归档任务，默认 false
+          mode: DELETE           # DELETE 或 MIGRATE，默认 DELETE
+          retention-days: 30     # 只处理结束时间早于该保留期的全局事务，默认 30
+          batch-size: 500        # 每次运行处理的最大全局事务数量，默认 500
+          interval-seconds: 3600 # 两次归档运行之间的间隔（秒），默认 3600
+```
+
+| 属性                                          | 默认值   | 说明                                                                |
+|-----------------------------------------------|----------|---------------------------------------------------------------------|
+| `alpha.spec.saga.db.archive.enabled`          | `false`  | 开启或关闭归档任务。                                                |
+| `alpha.spec.saga.db.archive.mode`             | `DELETE` | `DELETE` 直接删除已完成的事件；`MIGRATE` 先将其迁移到备份表再删除。 |
+| `alpha.spec.saga.db.archive.retention-days`   | `30`     | 只处理结束时间早于保留期的全局事务。                                |
+| `alpha.spec.saga.db.archive.batch-size`       | `500`    | 每次运行处理的最大全局事务数量。                                    |
+| `alpha.spec.saga.db.archive.interval-seconds` | `3600`   | 两次归档运行之间的间隔（秒）。                                      |
+
+**注意:** 在集群模式下，归档任务只在 master 节点运行，以避免重复处理。
+
+**注意:** 同一全局事务相关的 `Command` 和 `TxTimeout` 记录会与事件一起处理，以避免产生孤立数据。
+
+**注意:** `MIGRATE` 模式会将数据迁移到 `TxEvent_backup`、`Command_backup` 和 `TxTimeout_backup` 表中，这些备份表由 Alpha 的
+schema 自动创建。MIGRATE 模式是幂等的，被中断的运行可以安全地重试。
+
+## gRPC 消息大小与压缩
+
+Omega 通过 gRPC 与 Alpha 通信。gRPC 默认将入站消息大小限制为 4MB，因此带有较大 payload 的 saga 事件可能会超出该限制并以
+`RESOURCE_EXHAUSTED` 错误失败。你可以调大该限制，并开启压缩以降低网络开销。
+
+在 Alpha 服务端，`alpha.server.grpcMaxMessageSize` 用于设置最大入站消息大小：
+
+```yaml
+alpha:
+  server:
+    grpcMaxMessageSize: 4194304  # 最大入站消息大小（字节），默认 4194304（4MB）
+```
+
+在 Omega 客户端，`alpha.cluster.grpcMaxMessageSize` 用于设置响应消息的最大入站大小，`alpha.cluster.grpcCompression`
+用于设置出站请求的压缩算法：
+
+```yaml
+alpha:
+  cluster:
+    grpcMaxMessageSize: 4194304  # 最大入站消息大小（字节），默认 0（沿用 gRPC 默认值）
+    grpcCompression: gzip        # 出站请求的压缩算法，例如 gzip，默认空（不压缩）
+```
+
+| 属性                               | 端    | 默认值    | 说明                                                                 |
+|------------------------------------|-------|-----------|----------------------------------------------------------------------|
+| `alpha.server.grpcMaxMessageSize`  | Alpha | `4194304` | Alpha gRPC 服务端接受的最大入站消息大小（字节）。                    |
+| `alpha.cluster.grpcMaxMessageSize` | Omega | `0`       | Omega 接收响应的最大入站消息大小（字节），`0` 表示沿用 gRPC 默认值。 |
+| `alpha.cluster.grpcCompression`    | Omega | （空）    | 出站请求的压缩算法，例如 `gzip`，为空表示不压缩。                    |
+
+**注意:** 当 payload 较大时，请调大 Alpha 侧的 `alpha.server.grpcMaxMessageSize`，并相应设置 Omega 侧的
+`alpha.cluster.grpcMaxMessageSize`。gRPC 会自动对入站消息解压缩，因此 Alpha 服务端无需额外的压缩配置。
 
 ## Pack 分布式事务规则
 

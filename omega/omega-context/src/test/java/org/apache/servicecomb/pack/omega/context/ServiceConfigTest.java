@@ -17,10 +17,11 @@
 package org.apache.servicecomb.pack.omega.context;
 
 
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.*;
-
+import org.hamcrest.MatcherAssert;
 import org.junit.Test;
+
+import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertTrue;
 
 public class ServiceConfigTest {
   final String LONG_NAME =  "ABCDEFGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCDEFG"
@@ -35,7 +36,7 @@ public class ServiceConfigTest {
   public void serviceConfigWithoutServiceInstance() {
     ServiceConfig serviceConfig = new ServiceConfig(SERVICE_NAME);
     serviceConfig.serviceName();
-    assertThat(serviceConfig.serviceName(), is(SERVICE_NAME));
+      MatcherAssert.assertThat(serviceConfig.serviceName(), is(SERVICE_NAME));
     assertTrue(serviceConfig.instanceId().startsWith(SERVICE_NAME));
   }
 

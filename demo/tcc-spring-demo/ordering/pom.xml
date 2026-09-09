@@ -24,7 +24,13 @@
     <groupId>org.apache.servicecomb.pack.demo</groupId>
     <version>${revision}</version>
   </parent>
-  <modelVersion>4.0.0</modelVersion>
+    <dependencies>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+    </dependencies>
+    <modelVersion>4.0.0</modelVersion>
 
   <artifactId>tcc-ordering</artifactId>
   <name>Pack::Demo::Tcc-Spring-Demo::Tcc-Ordering</name>

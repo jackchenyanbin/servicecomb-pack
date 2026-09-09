@@ -17,25 +17,17 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db.service;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-
-import java.util.List;
-import java.util.Optional;
-
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEventRepository;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEventRepository;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEventDBRepository;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.TccApplication;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.TccConfiguration;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEventRepository;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEventRepository;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEventDBRepository;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.common.TransactionStatus;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -44,6 +36,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
+import java.util.Optional;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {TccApplication.class, TccConfiguration.class}, properties = {
@@ -102,19 +102,19 @@ public class TccTxEventServiceTransactionTest {
 
     tccTxEventService.onTccStartedEvent(tccStartEvent);
     Optional<List<GlobalTxEvent>> startEvents = globalTxEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(startEvents.get().isEmpty(), is(true));
+    MatcherAssert.assertThat(startEvents.get().isEmpty(), is(true));
 
     tccTxEventService.onParticipationStartedEvent(participatedEvent);
     Optional<List<ParticipatedEvent>> participates = participatedEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(participates.get().isEmpty(), is(true));
+    MatcherAssert.assertThat(participates.get().isEmpty(), is(true));
 
     tccTxEventService.onTccEndedEvent(tccEndEvent);
     Optional<List<GlobalTxEvent>> endEvents = globalTxEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(endEvents.get().isEmpty(), is(true));
+    MatcherAssert.assertThat(endEvents.get().isEmpty(), is(true));
 
     participatedEventRepository.save(participatedEvent);
     tccTxEventService.onCoordinatedEvent(coordinateEvent);
     participates = participatedEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(participates.get().isEmpty(), is(false));
+    MatcherAssert.assertThat(participates.get().isEmpty(), is(false));
   }
 }

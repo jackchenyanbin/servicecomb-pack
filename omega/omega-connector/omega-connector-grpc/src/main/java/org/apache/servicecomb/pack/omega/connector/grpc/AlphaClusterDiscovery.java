@@ -19,6 +19,8 @@ package org.apache.servicecomb.pack.omega.connector.grpc;
 
 public class AlphaClusterDiscovery {
 
+    public static final String DEFAULT_CLUSTER_ADDRESS = "0.0.0.0:8080";
+
     private DiscoveryType discoveryType = DiscoveryType.DEFAULT;;
 
     private String[] addresses;

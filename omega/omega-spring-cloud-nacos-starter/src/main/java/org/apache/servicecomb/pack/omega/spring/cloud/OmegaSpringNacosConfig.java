@@ -53,7 +53,7 @@ class OmegaSpringNacosConfig {
     @Bean
     AlphaClusterDiscovery alphaClusterAddress(
             @Value("${alpha.cluster.serviceId:servicecomb-alpha-server}") String serviceId,
-            @Value("${alpha.cluster.address:0.0.0.0:8080}") String[] addresses) {
+            @Value("${alpha.cluster.address:" + AlphaClusterDiscovery.DEFAULT_CLUSTER_ADDRESS + "}") String[] addresses) {
         StringBuffer serviceUrls = new StringBuffer();
 
         String[] alphaAddresses = this.getAlphaAddress(serviceId);

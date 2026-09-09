@@ -17,30 +17,19 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db.service;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-
 import io.grpc.stub.StreamObserver;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEventRepository;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEventRepository;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.TccApplication;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.callback.OmegaCallbacksRegistry;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.GlobalTxEventRepository;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.ParticipatedEventRepository;
 import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
 import org.apache.servicecomb.pack.common.TransactionStatus;
 import org.apache.servicecomb.pack.contract.grpc.GrpcServiceConfig;
 import org.apache.servicecomb.pack.contract.grpc.GrpcTccCoordinateCommand;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -48,6 +37,17 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = {TccApplication.class}, properties = {
@@ -135,17 +135,17 @@ public class TccTxEventServiceTest {
 
     // global tx has timeout, so participated event will be coordinated through cancel.
     Optional<GlobalTxEvent> timeoutEvent = globalTxEventRepository.findByUniqueKey(globalTxId, localTxId, TccTxType.END_TIMEOUT.name());
-    assertThat(timeoutEvent.isPresent(), is(true));
-    assertThat(timeoutEvent.get().getStatus(), is(TransactionStatus.Failed.name()));
-    assertThat(timeoutEvent.get().getTxType(), is(TccTxType.END_TIMEOUT.name()));
-    assertThat(timeoutEvent.get().getGlobalTxId(), is(globalTxId));
-    assertThat(timeoutEvent.get().getLocalTxId(), is(localTxId));
-    assertThat(timeoutEvent.get().getParentTxId(), is(parentTxId));
-    assertThat(timeoutEvent.get().getServiceName(), is(serviceName));
+    MatcherAssert.assertThat(timeoutEvent.isPresent(), is(true));
+    MatcherAssert.assertThat(timeoutEvent.get().getStatus(), is(TransactionStatus.Failed.name()));
+    MatcherAssert.assertThat(timeoutEvent.get().getTxType(), is(TccTxType.END_TIMEOUT.name()));
+    MatcherAssert.assertThat(timeoutEvent.get().getGlobalTxId(), is(globalTxId));
+    MatcherAssert.assertThat(timeoutEvent.get().getLocalTxId(), is(localTxId));
+    MatcherAssert.assertThat(timeoutEvent.get().getParentTxId(), is(parentTxId));
+    MatcherAssert.assertThat(timeoutEvent.get().getServiceName(), is(serviceName));
     verify(observer).onNext(any());
 
     Optional<List<TccTxEvent>> events = tccTxEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(events.get().size(), is(4));
+    MatcherAssert.assertThat(events.get().size(), is(4));
   }
 
   @Test
@@ -161,11 +161,11 @@ public class TccTxEventServiceTest {
 
     tccTxEventService.clearCompletedGlobalTx(1);
 
-    assertThat(participatedEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
-    assertThat(globalTxEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
+    MatcherAssert.assertThat(participatedEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
+    MatcherAssert.assertThat(globalTxEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
 
     Optional<List<TccTxEvent>> events = tccTxEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(events.get().size(), is(5));
+    MatcherAssert.assertThat(events.get().size(), is(5));
   }
 
   @Test
@@ -190,14 +190,14 @@ public class TccTxEventServiceTest {
 
     tccTxEventService.clearCompletedGlobalTx(2);
 
-    assertThat(participatedEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
-    assertThat(globalTxEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
+    MatcherAssert.assertThat(participatedEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
+    MatcherAssert.assertThat(globalTxEventRepository.findByGlobalTxId(globalTxId).get().isEmpty(), is(true));
 
     Optional<List<TccTxEvent>> events = tccTxEventRepository.findByGlobalTxId(globalTxId);
-    assertThat(events.get().size(), is(5));
+    MatcherAssert.assertThat(events.get().size(), is(5));
 
     events = tccTxEventRepository.findByGlobalTxId(globalTxId_2);
-    assertThat(events.get().size(), is(5));
+    MatcherAssert.assertThat(events.get().size(), is(5));
 
   }
 

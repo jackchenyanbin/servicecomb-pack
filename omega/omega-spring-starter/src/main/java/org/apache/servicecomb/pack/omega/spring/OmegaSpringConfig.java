@@ -18,16 +18,10 @@
 package org.apache.servicecomb.pack.omega.spring;
 
 import com.google.common.collect.ImmutableList;
-import java.lang.invoke.MethodHandles;
 import org.apache.servicecomb.pack.common.AlphaMetaKeys;
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
 import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterDiscovery;
-import org.apache.servicecomb.pack.omega.connector.grpc.core.FastestSender;
-import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContext;
-import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContextBuilder;
-import org.apache.servicecomb.pack.omega.connector.grpc.core.TransactionType;
-import org.apache.servicecomb.pack.omega.connector.grpc.saga.SagaLoadBalanceSender;
 import org.apache.servicecomb.pack.omega.context.AlphaMetas;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
@@ -35,7 +29,6 @@ import org.apache.servicecomb.pack.omega.context.ServiceConfig;
 import org.apache.servicecomb.pack.omega.context.UniqueIdGenerator;
 import org.apache.servicecomb.pack.omega.format.KryoMessageFormat;
 import org.apache.servicecomb.pack.omega.format.MessageFormat;
-import org.apache.servicecomb.pack.omega.transaction.CallbackContext;
 import org.apache.servicecomb.pack.omega.transaction.MessageHandler;
 import org.apache.servicecomb.pack.omega.transaction.SagaMessageSender;
 import org.apache.servicecomb.pack.omega.transaction.tcc.TccMessageHandler;
@@ -44,12 +37,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
+
+import java.lang.invoke.MethodHandles;
 
 @Configuration
 class OmegaSpringConfig {
@@ -83,7 +77,7 @@ class OmegaSpringConfig {
 
   @Bean
   @ConditionalOnProperty(name = "alpha.cluster.register.type", havingValue = "default", matchIfMissing = true)
-  AlphaClusterDiscovery alphaClusterAddress(@Value("${alpha.cluster.address:0.0.0.0:8080}") String[] addresses){
+  AlphaClusterDiscovery alphaClusterAddress(@Value("${alpha.cluster.address:" + AlphaClusterDiscovery.DEFAULT_CLUSTER_ADDRESS + "}") String[] addresses) {
     return AlphaClusterDiscovery.builder().addresses(addresses).build();
   }
 
@@ -94,6 +88,8 @@ class OmegaSpringConfig {
       @Value("${alpha.cluster.ssl.cert:client.crt}") String cert,
       @Value("${alpha.cluster.ssl.key:client.pem}") String key,
       @Value("${alpha.cluster.ssl.certChain:ca.crt}") String certChain,
+      @Value("${alpha.cluster.grpcMaxMessageSize:4194304}") int maxMessageSize,
+      @Value("${alpha.cluster.grpcCompression:gzip}") String compression,
       @Lazy AlphaClusterDiscovery alphaClusterDiscovery,
       @Lazy MessageHandler handler,
       @Lazy TccMessageHandler tccMessageHandler) {
@@ -111,6 +107,8 @@ class OmegaSpringConfig {
         .messageSerializer(messageFormat)
         .messageHandler(handler)
         .tccMessageHandler(tccMessageHandler)
+            .maxMessageSize(maxMessageSize)
+            .compression(compression)
         .build();
     return clusterConfig;
   }

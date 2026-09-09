@@ -23,88 +23,100 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GrpcServerConfig {
 
-  private static final int DEFAULT_ALPHA_SERVER_PORT = 8080;
+    @Value("${alpha.server.host:0.0.0.0}")
+    private String host;
 
-  @Value("${alpha.server.host:0.0.0.0}")
-  private String host;
+    @Value("${alpha.server.port}")
+    private int port;
 
-  @Value("${alpha.server.port:"+DEFAULT_ALPHA_SERVER_PORT+"}")
-  private int port;
+    @Value("${alpha.server.initialPort}")
+    private int initialPort;
 
-  @Value("${alpha.server.initialPort:"+DEFAULT_ALPHA_SERVER_PORT+"}")
-  private int initialPort;
+    @Value("${alpha.server.portAutoIncrement:true}")
+    private boolean portAutoIncrement;
 
-  @Value("${alpha.server.portAutoIncrement:true}")
-  private boolean portAutoIncrement;
+    @Value("${alpha.server.portCount:100}")
+    private int portCount;
 
-  @Value("${alpha.server.portCount:100}")
-  private int portCount;
+    @Value("${alpha.server.ssl.enable:false}")
+    private boolean sslEnable;
 
-  @Value("${alpha.server.ssl.enable:false}")
-  private boolean sslEnable;
+    @Value("${alpha.server.ssl.cert:server.crt}")
+    private String cert;
 
-  @Value("${alpha.server.ssl.cert:server.crt}")
-  private String cert;
+    @Value("${alpha.server.ssl.key:server.pem}")
+    private String key;
 
-  @Value("${alpha.server.ssl.key:server.pem}")
-  private String key;
+    @Value("${alpha.server.ssl.mutualAuth:false}")
+    private boolean mutualAuth;
 
-  @Value("${alpha.server.ssl.mutualAuth:false}")
-  private boolean mutualAuth;
+    @Value("${alpha.server.ssl.clientCert:client.crt}")
+    private String clientCert;
 
-  @Value("${alpha.server.ssl.clientCert:client.crt}")
-  private String clientCert;
+    @Value("${alpha.feature.nativetransport:false}")
+    private boolean nativeTransport;
 
-  @Value("${alpha.feature.nativetransport:false}")
-  private boolean nativeTransport;
+    @Value("${alpha.server.grpcMaxMessageSize:4194304}")
+    private int grpcMaxMessageSize;
 
-  public String getHost() {
-    return host;
-  }
+    @Value("${alpha.server.grpcCompression:gzip}")
+    private String grpcCompression;
 
-  public int getPort() {
-    return port;
-  }
+    public String getHost() {
+        return host;
+    }
 
-  public void setPort(int port) {
-    this.port = port;
-  }
+    public int getPort() {
+        return port;
+    }
 
-  public int getInitialPort() {
-    return initialPort;
-  }
+    public void setPort(int port) {
+        this.port = port;
+    }
 
-  public boolean isPortAutoIncrement() {
-    return portAutoIncrement;
-  }
+    public int getInitialPort() {
+        return initialPort;
+    }
 
-  public int getPortCount() {
-    return portCount;
-  }
+    public boolean isPortAutoIncrement() {
+        return portAutoIncrement;
+    }
 
-  public boolean isSslEnable() {
-    return sslEnable;
-  }
+    public int getPortCount() {
+        return portCount;
+    }
 
-  public String getCert() {
-    return cert;
-  }
+    public boolean isSslEnable() {
+        return sslEnable;
+    }
 
-  public String getKey() {
-    return key;
-  }
+    public String getCert() {
+        return cert;
+    }
 
-  public boolean isMutualAuth() {
-    return mutualAuth;
-  }
+    public String getKey() {
+        return key;
+    }
 
-  public String getClientCert() {
-    return clientCert;
-  }
+    public boolean isMutualAuth() {
+        return mutualAuth;
+    }
 
-  public boolean isNativeTransport() {
-    return nativeTransport;
-  }
+    public String getClientCert() {
+        return clientCert;
+    }
+
+    public boolean isNativeTransport() {
+        return nativeTransport;
+    }
+
+    public int getGrpcMaxMessageSize() {
+        return grpcMaxMessageSize;
+    }
+
+    public String getGrpcCompression() {
+        return grpcCompression;
+    }
 }
 
 

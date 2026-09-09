@@ -17,20 +17,20 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db.service;
 
-import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
-import static org.hamcrest.core.Is.is;
-import static org.hamcrest.Matchers.contains;
-import static org.junit.Assert.assertThat;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
+import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
+import org.apache.servicecomb.pack.common.TransactionStatus;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxType;
-import org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa.TccTxEvent;
-import org.apache.servicecomb.pack.common.TransactionStatus;
-import org.junit.Before;
-import org.junit.Test;
+import static com.seanyinx.github.unit.scaffolding.Randomness.uniquify;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.core.Is.is;
 
 
 public class MemoryEventRegistryTest {
@@ -56,45 +56,45 @@ public class MemoryEventRegistryTest {
   @Test
   public void testFindByGlobalTxId() {
     Optional<List<TccTxEvent>> result = registry.findByGlobalTxId(gloableTxId);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().size(), is(3));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().size(), is(3));
 
     result = registry.findByGlobalTxId("globalTx");
-    assertThat(result.isPresent(), is(false));
+      MatcherAssert.assertThat(result.isPresent(), is(false));
   }
 
   @Test
   public void testfindByGlobalTxIdAndTxType() {
     Optional<List<TccTxEvent>> result = registry.findByGlobalTxIdAndTxType(gloableTxId, TccTxType.P_TX_STATED);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().size(), is(1));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().size(), is(1));
 
     result = registry.findByGlobalTxIdAndTxType(gloableTxId, TccTxType.P_TX_ENDED);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().size(), is(1));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().size(), is(1));
 
     result = registry.findByGlobalTxIdAndTxType(gloableTxId, TccTxType.STARTED);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().size(), is(1));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().size(), is(1));
 
     result = registry.findByGlobalTxIdAndTxType("globalTx", TccTxType.ENDED);
-    assertThat(result.isPresent(), is(false));
+      MatcherAssert.assertThat(result.isPresent(), is(false));
   }
 
   @Test
   public void testfindByUniqueKey() {
     Optional<TccTxEvent> result = registry.findByUniqueKey(gloableTxId, localTxId1, TccTxType.P_TX_STATED);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().getLocalTxId(), is(localTxId1));
-    assertThat(result.get().getTxType(), is(TccTxType.P_TX_STATED.name()));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().getLocalTxId(), is(localTxId1));
+      MatcherAssert.assertThat(result.get().getTxType(), is(TccTxType.P_TX_STATED.name()));
 
     result = registry.findByUniqueKey(gloableTxId, localTxId2, TccTxType.P_TX_ENDED);
-    assertThat(result.isPresent(), is(true));
-    assertThat(result.get().getLocalTxId(), is(localTxId2));
-    assertThat(result.get().getTxType(), is(TccTxType.P_TX_ENDED.name()));
+      MatcherAssert.assertThat(result.isPresent(), is(true));
+      MatcherAssert.assertThat(result.get().getLocalTxId(), is(localTxId2));
+      MatcherAssert.assertThat(result.get().getTxType(), is(TccTxType.P_TX_ENDED.name()));
 
     result = registry.findByUniqueKey(gloableTxId, localTxId1, TccTxType.ENDED);
-    assertThat(result.isPresent(), is(false));
+      MatcherAssert.assertThat(result.isPresent(), is(false));
    
   }
 
@@ -106,14 +106,14 @@ public class MemoryEventRegistryTest {
     for(TccTxEvent event : result) {
       events.add(event.getTxType());
     }
-    assertThat(events, contains("STARTED", "P_TX_STATED", "P_TX_ENDED"));
+      MatcherAssert.assertThat(events, contains("STARTED", "P_TX_STATED", "P_TX_ENDED"));
   }
 
   @Test
   public void testDeleteAll() {
     registry.deleteAll();
     Iterable<TccTxEvent> result = registry.findAll();
-    assertThat(result.iterator().hasNext(), is(false));
+      MatcherAssert.assertThat(result.iterator().hasNext(), is(false));
   }
 
 }

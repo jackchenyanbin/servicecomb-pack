@@ -308,6 +308,34 @@ Add TCC annotations and corresponding confirm and cancel methods
 
 Just like Saga's `@Compensable`，`@Participate` also supports explicit transaction passing. Please refer to [Saga - Passing transaction context explicitly](#explicit-tx-context-passing) for more details.
 
+### Timeout Configuration
+
+Both `@SagaStart` and `@TccStart` accept a `timeout` attribute (in seconds). Besides setting it on every annotation, you
+can also configure a global default timeout, which is handy when most transactions share the same timeout. The effective
+timeout is resolved in the following priority:
+
+1. The `timeout` explicitly set on the annotation (highest priority).
+2. The global default timeout from the configuration.
+3. `0`, which means the transaction never times out.
+
+The global default timeouts are configured under the `omega` prefix in `application.yaml`:
+
+```yaml
+omega:
+  saga:
+    default-timeout: 30   # global default timeout of @SagaStart, in seconds, 0 means never timeout
+  tcc:
+    default-timeout: 30   # global default timeout of @TccStart, in seconds, 0 means never timeout
+```
+
+For example, `@SagaStart` (without `timeout`) uses `omega.saga.default-timeout`, while `@SagaStart(timeout=10)` always
+uses `10` no matter how the configuration is set.
+
+**Note:** These values are bound as `@ConfigurationProperties`, so they support runtime hot reload (e.g. Nacos config
+refresh). A refreshed value takes effect on the next transaction without restarting the application.
+
+**Note:** The current TCC implementation does not enforce the timeout yet, `omega.tcc.default-timeout` is provided for
+configuration consistency.
 
 ## How to run
 1. run postgreSQL.
@@ -838,6 +866,79 @@ Alpha can be highly available by deploying multiple instances, enable cluster su
 ## Native transports
 
 Alpha enabled JNI transports support with `alpha.feature.nativetransport=true`, These JNI transports add features specific to a particular platform, generate less garbage, and generally improve performance when compared to the NIO based transport.
+
+## Data Archiving
+
+Alpha stores every saga event in the `TxEvent` table, which grows without bound in a long running cluster. Alpha can
+periodically archive or clean up the historical data of the **finished** saga transactions, so that the table does not
+grow forever. A global transaction is considered finished once it has a `SagaEndedEvent`, and only the finished global
+transactions ended before the retention period are handled, so the running sagas are never touched.
+
+Enable and tune the archive task with the `alpha.spec.saga.db.archive` properties on the Alpha side:
+
+```yaml
+alpha:
+  spec:
+    saga:
+      db:
+        archive:
+          enabled: true          # enable the archive task, default false
+          mode: DELETE           # DELETE or MIGRATE, default DELETE
+          retention-days: 30     # only handle the global transactions ended before this period, default 30
+          batch-size: 500        # max number of global transactions handled per run, default 500
+          interval-seconds: 3600 # interval in seconds between two archive runs, default 3600
+```
+
+| Property                                      | Default  | Description                                                                                                  |
+|-----------------------------------------------|----------|--------------------------------------------------------------------------------------------------------------|
+| `alpha.spec.saga.db.archive.enabled`          | `false`  | Enable or disable the archive task.                                                                          |
+| `alpha.spec.saga.db.archive.mode`             | `DELETE` | `DELETE` removes the finished events directly; `MIGRATE` copies them into the backup tables before deleting. |
+| `alpha.spec.saga.db.archive.retention-days`   | `30`     | Only the global transactions ended before the retention period are handled.                                  |
+| `alpha.spec.saga.db.archive.batch-size`       | `500`    | The max number of global transactions handled per run.                                                       |
+| `alpha.spec.saga.db.archive.interval-seconds` | `3600`   | The interval in seconds between two archive runs.                                                            |
+
+**Note:** In cluster mode the task only runs on the master node to avoid duplicated handling.
+
+**Note:** The related `Command` and `TxTimeout` rows of the same global transactions are handled together with the
+events to avoid orphan data.
+
+**Note:** The `MIGRATE` mode moves the data into the `TxEvent_backup`, `Command_backup` and `TxTimeout_backup` tables,
+which are created automatically by the Alpha schema. The migrate mode is idempotent, an interrupted run can be safely
+retried.
+
+## gRPC Message Size and Compression
+
+Omega communicates with Alpha over gRPC. By default gRPC limits the inbound message size to 4MB, so a saga event with a
+large payload may exceed it and fail with a `RESOURCE_EXHAUSTED` error. You can enlarge the limit and enable compression
+to reduce the network overhead.
+
+On the Alpha server side, `alpha.server.grpcMaxMessageSize` sets the max inbound message size:
+
+```yaml
+alpha:
+  server:
+    grpcMaxMessageSize: 4194304  # max inbound message size in bytes, default 4194304 (4MB)
+```
+
+On the Omega client side, `alpha.cluster.grpcMaxMessageSize` sets the max inbound message size of the response, and
+`alpha.cluster.grpcCompression` sets the compression algorithm of the outbound request:
+
+```yaml
+alpha:
+  cluster:
+    grpcMaxMessageSize: 4194304  # max inbound message size in bytes, default 0 (keep the gRPC default)
+    grpcCompression: gzip        # compression of the outbound request, e.g. gzip, default empty (no compression)
+```
+
+| Property                           | Side  | Default   | Description                                                                                      |
+|------------------------------------|-------|-----------|--------------------------------------------------------------------------------------------------|
+| `alpha.server.grpcMaxMessageSize`  | Alpha | `4194304` | Max inbound message size in bytes accepted by the Alpha gRPC server.                             |
+| `alpha.cluster.grpcMaxMessageSize` | Omega | `0`       | Max inbound message size in bytes of the response received by Omega, `0` keeps the gRPC default. |
+| `alpha.cluster.grpcCompression`    | Omega | (empty)   | Compression algorithm of the outbound requests, e.g. `gzip`. Empty means no compression.         |
+
+**Note:** When the payloads are large, enlarge `alpha.server.grpcMaxMessageSize` on Alpha and set
+`alpha.cluster.grpcMaxMessageSize` on Omega accordingly. gRPC decompresses the inbound messages automatically, so the
+Alpha server needs no extra compression setting.
 
 ## Pack Distributed Transaction Specifications
 

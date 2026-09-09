@@ -17,28 +17,32 @@
 
 package org.apache.servicecomb.pack.omega.transaction.tcc;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import org.apache.servicecomb.pack.contract.grpc.ServerMeta;
 import org.apache.servicecomb.pack.omega.context.IdGenerator;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.TransactionContextProperties;
 import org.apache.servicecomb.pack.omega.transaction.AlphaResponse;
 import org.apache.servicecomb.pack.omega.transaction.annotations.Participate;
-import org.apache.servicecomb.pack.omega.transaction.tcc.events.*;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.CoordinatedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.ParticipationStartedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccEndedEvent;
+import org.apache.servicecomb.pack.omega.transaction.tcc.events.TccStartedEvent;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TccParticipatorAspectTest {
   private final ProceedingJoinPoint joinPoint = Mockito.mock(ProceedingJoinPoint.class);
@@ -149,15 +153,15 @@ public class TccParticipatorAspectTest {
 
     aspect.advise(joinPoint, participate);
 
-    assertThat(participationStartedEvents.size(), is(1));
+      MatcherAssert.assertThat(participationStartedEvents.size(), is(1));
     ParticipationStartedEvent participationStartedEvent = participationStartedEvents.get(0);
 
-    assertThat(participationStartedEvent.getGlobalTxId(), is(transactionGlobalTxId));
-    assertThat(participationStartedEvent.getParentTxId(), is(transactionLocalTxId));
-    assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getGlobalTxId(), is(transactionGlobalTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getParentTxId(), is(transactionLocalTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
 
-    assertThat(omegaContext.globalTxId(), is(transactionGlobalTxId));
-    assertThat(omegaContext.localTxId(), is(transactionLocalTxId));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(transactionGlobalTxId));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(transactionLocalTxId));
 
   }
 
@@ -165,18 +169,18 @@ public class TccParticipatorAspectTest {
   public void participateMethodIsCalledSuccessed() throws Throwable {
     aspect.advise(joinPoint, participate);
 
-    assertThat(participationStartedEvents.size(), is(1));
+      MatcherAssert.assertThat(participationStartedEvents.size(), is(1));
     ParticipationStartedEvent participationStartedEvent = participationStartedEvents.get(0);
 
-    assertThat(participationStartedEvent.getGlobalTxId(), is(globalTxId));
-    assertThat(participationStartedEvent.getParentTxId(), is(localTxId));
-    assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
-//    assertThat(participationStartedEvent.getStatus(), is(TransactionStatus.Succeed));
-//    assertThat(participationStartedEvent.getCancelMethod(), is(cancelMethod));
-//    assertThat(participationStartedEvent.getConfirmMethod(), is(confirmMethod));
+      MatcherAssert.assertThat(participationStartedEvent.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getParentTxId(), is(localTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
+//    MatcherAssert.assertThat(participationStartedEvent.getStatus(), is(TransactionStatus.Succeed));
+//    MatcherAssert.assertThat(participationStartedEvent.getCancelMethod(), is(cancelMethod));
+//    MatcherAssert.assertThat(participationStartedEvent.getConfirmMethod(), is(confirmMethod));
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   @Test
@@ -189,22 +193,22 @@ public class TccParticipatorAspectTest {
       aspect.advise(joinPoint, participate);
       expectFailing(RuntimeException.class);
     } catch (RuntimeException e) {
-      assertThat(e, is(oops));
+        MatcherAssert.assertThat(e, is(oops));
     }
 
-    assertThat(participationStartedEvents.size(), is(1));
+      MatcherAssert.assertThat(participationStartedEvents.size(), is(1));
     ParticipationStartedEvent participationStartedEvent = participationStartedEvents.get(0);
 
-    assertThat(participationStartedEvent.getGlobalTxId(), is(globalTxId));
-    assertThat(participationStartedEvent.getParentTxId(), is(localTxId));
-    assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
-//    assertThat(participationStartedEvent.getStatus(), is(TransactionStatus.Failed));
-//    assertThat(participationStartedEvent.getCancelMethod(), is(cancelMethod));
-//    assertThat(participationStartedEvent.getConfirmMethod(), is(confirmMethod));
+      MatcherAssert.assertThat(participationStartedEvent.getGlobalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getParentTxId(), is(localTxId));
+      MatcherAssert.assertThat(participationStartedEvent.getLocalTxId(), is(newLocalTxId));
+//    MatcherAssert.assertThat(participationStartedEvent.getStatus(), is(TransactionStatus.Failed));
+//    MatcherAssert.assertThat(participationStartedEvent.getCancelMethod(), is(cancelMethod));
+//    MatcherAssert.assertThat(participationStartedEvent.getConfirmMethod(), is(confirmMethod));
 
 
-    assertThat(omegaContext.globalTxId(), is(globalTxId));
-    assertThat(omegaContext.localTxId(), is(localTxId));
+      MatcherAssert.assertThat(omegaContext.globalTxId(), is(globalTxId));
+      MatcherAssert.assertThat(omegaContext.localTxId(), is(localTxId));
   }
 
   private String doNothing() {

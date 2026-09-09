@@ -17,21 +17,22 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa;
 
+import org.hamcrest.MatcherAssert;
 import org.junit.Test;
+
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
 
 
 public class EventConverterTest {
 
   @Test
   public void getMethodInfo() {
-    assertThat(EventConverter.toMethodInfo("test1", "test2"), is("confirm=test1,cancel=test2"));
+      MatcherAssert.assertThat(EventConverter.toMethodInfo("test1", "test2"), is("confirm=test1,cancel=test2"));
   }
 
   @Test
   public void getMethodName() {
-    assertThat(EventConverter.getMethodName("confirm=text1,cancel=text2",true), is("text1"));
-    assertThat(EventConverter.getMethodName("confirm=text1,cancel=text2",false), is("text2"));
+      MatcherAssert.assertThat(EventConverter.getMethodName("confirm=text1,cancel=text2", true), is("text1"));
+      MatcherAssert.assertThat(EventConverter.getMethodName("confirm=text1,cancel=text2", false), is("text2"));
   }
 }

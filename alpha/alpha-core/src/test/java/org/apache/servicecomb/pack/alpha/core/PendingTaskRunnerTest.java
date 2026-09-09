@@ -17,18 +17,18 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
-import static java.util.concurrent.TimeUnit.MILLISECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
+import org.hamcrest.MatcherAssert;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-import org.junit.Test;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.core.Is.is;
 
 public class PendingTaskRunnerTest {
   private final List<String> messages = new ArrayList<>();
@@ -44,7 +44,7 @@ public class PendingTaskRunnerTest {
 
     await().atMost(500, MILLISECONDS).until(runnables::isEmpty);
 
-    assertThat(messages, contains("hello", "world"));
+    MatcherAssert.assertThat(messages, contains("hello", "world"));
   }
 
   @Test
@@ -54,7 +54,7 @@ public class PendingTaskRunnerTest {
     runnables.offer(() -> messages.add("hello"));
     Thread.sleep(300);
 
-    assertThat(runnables.isEmpty(), is(false));
-    assertThat(messages.isEmpty(), is(true));
+    MatcherAssert.assertThat(runnables.isEmpty(), is(false));
+    MatcherAssert.assertThat(messages.isEmpty(), is(true));
   }
 }

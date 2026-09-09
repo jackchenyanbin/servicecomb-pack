@@ -17,9 +17,8 @@
 
 package org.apache.servicecomb.pack.omega.context;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import org.hamcrest.MatcherAssert;
+import org.junit.Test;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -31,7 +30,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import org.junit.Test;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 
 public class UniqueIdGeneratorTest {
 
@@ -59,6 +59,6 @@ public class UniqueIdGeneratorTest {
         fail("unable to retrieve next id, " + e);
       }
     }
-    assertThat(ids.size(), is(nThreads));
+      MatcherAssert.assertThat(ids.size(), is(nThreads));
   }
 }

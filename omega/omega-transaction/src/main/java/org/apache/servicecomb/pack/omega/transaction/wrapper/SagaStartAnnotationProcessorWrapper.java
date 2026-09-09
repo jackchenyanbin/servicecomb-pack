@@ -17,8 +17,6 @@
 
 package org.apache.servicecomb.pack.omega.transaction.wrapper;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Method;
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.annotations.SagaStart;
 import org.apache.servicecomb.pack.omega.transaction.OmegaException;
@@ -27,6 +25,9 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
 
 public class SagaStartAnnotationProcessorWrapper {
 
@@ -38,10 +39,10 @@ public class SagaStartAnnotationProcessorWrapper {
     this.sagaStartAnnotationProcessor = sagaStartAnnotationProcessor;
   }
 
-  public Object apply(ProceedingJoinPoint joinPoint, SagaStart sagaStart, OmegaContext context)
+    public Object apply(ProceedingJoinPoint joinPoint, SagaStart sagaStart, OmegaContext context, int timeout)
       throws Throwable {
     Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-    sagaStartAnnotationProcessor.preIntercept(sagaStart.timeout());
+        sagaStartAnnotationProcessor.preIntercept(timeout);
     LOG.debug("Initialized context {} before execution of method {}", context, method.toString());
     try {
       Object result = joinPoint.proceed();

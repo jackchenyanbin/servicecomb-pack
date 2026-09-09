@@ -17,19 +17,19 @@
 
 package org.apache.servicecomb.pack.alpha.core;
 
-import static org.apache.servicecomb.pack.alpha.core.TxEventMaker.someEvent;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
+import static org.apache.servicecomb.pack.alpha.core.TxEventMaker.someEvent;
+import static org.hamcrest.core.Is.is;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class PushBackOmegaCallbackTest {
   private static final Runnable NO_OP_RUNNABLE = () -> {
@@ -51,12 +51,12 @@ public class PushBackOmegaCallbackTest {
 
     pushBack.compensate(event);
 
-    assertThat(runnables.size(), is(2));
-    assertThat(runnables.poll(), is(NO_OP_RUNNABLE));
+      MatcherAssert.assertThat(runnables.size(), is(2));
+      MatcherAssert.assertThat(runnables.poll(), is(NO_OP_RUNNABLE));
 
     // failed again and pushed back itself to queue
     runnables.poll().run();
-    assertThat(runnables.size(), is(1));
+      MatcherAssert.assertThat(runnables.size(), is(1));
 
     runnables.poll().run();
 

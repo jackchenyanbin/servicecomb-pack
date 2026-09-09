@@ -17,13 +17,6 @@
 
 package org.apache.servicecomb.pack.alpha.spec.saga.akka.ut;
 
-import static org.apache.servicecomb.pack.alpha.spec.saga.akka.spring.integration.akka.SagaDataExtension.SAGA_DATA_EXTENSION_PROVIDER;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import akka.actor.ActorRef;
 import akka.actor.ActorSystem;
 import akka.actor.Terminated;
@@ -31,16 +24,10 @@ import akka.persistence.fsm.PersistentFSM;
 import akka.persistence.fsm.PersistentFSM.CurrentState;
 import akka.testkit.javadsl.TestKit;
 import com.typesafe.config.ConfigFactory;
-import java.time.Duration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import org.apache.servicecomb.pack.alpha.core.fsm.TxState;
 import org.apache.servicecomb.pack.alpha.core.fsm.event.base.BaseEvent;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.SagaActor;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.SagaActorState;
-import org.apache.servicecomb.pack.alpha.spec.saga.akka.util.SagaEventSender;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.metrics.MetricsService;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.model.SagaData;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.properties.ElasticsearchProperties;
@@ -49,6 +36,8 @@ import org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.TransactionRe
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.channel.DefaultTransactionRepositoryChannel;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.repository.elasticsearch.ElasticsearchTransactionRepository;
 import org.apache.servicecomb.pack.alpha.spec.saga.akka.spring.integration.akka.SagaDataExtension;
+import org.apache.servicecomb.pack.alpha.spec.saga.akka.util.SagaEventSender;
+import org.hamcrest.MatcherAssert;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -62,6 +51,18 @@ import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.apache.servicecomb.pack.alpha.spec.saga.akka.spring.integration.akka.SagaDataExtension.SAGA_DATA_EXTENSION_PROVIDER;
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SagaActorTest {
@@ -191,7 +192,7 @@ public class SagaActorTest {
       sagaData.getTxEntities().forEach((k, v) -> {
         assertEquals(v.getState(), TxState.COMMITTED);
       });
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
       system.stop(saga);
     }};
   }
@@ -279,7 +280,7 @@ public class SagaActorTest {
         assertEquals(v.getState(), TxState.COMMITTED);
       });
       eventListFirst.addAll(eventListSecond);
-      assertThat(eventListFirst, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventListFirst, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -329,7 +330,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().size(), 1);
       assertEquals(sagaData.getTxEntities().get(localTxId_1).getState(), TxState.FAILED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -393,7 +394,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.FAILED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
 
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -446,7 +447,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_1).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.FAILED);
 
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -519,7 +520,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.FAILED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -593,7 +594,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.FAILED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
 
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -654,7 +655,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -733,7 +734,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
 
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -804,7 +805,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_1).getState(), TxState.COMMITTED);
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.COMMITTED);
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.COMMITTED);
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -868,7 +869,7 @@ public class SagaActorTest {
       assertEquals(terminated.getActor(), saga);
 
       SagaData sagaData = SAGA_DATA_EXTENSION_PROVIDER.get(system).getLastSagaData();
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -927,7 +928,7 @@ public class SagaActorTest {
       sagaData.getTxEntities().forEach((k, v) -> {
         assertEquals(v.getState(), TxState.COMMITTED);
       });
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -990,7 +991,7 @@ public class SagaActorTest {
       sagaData.getTxEntities().forEach((k, v) -> {
         assertEquals(v.getState(), TxState.COMMITTED);
       });
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};
@@ -1053,7 +1054,7 @@ public class SagaActorTest {
       assertEquals(sagaData.getTxEntities().get(localTxId_2).getState(), TxState.COMPENSATED_SUCCEED);
       assertEquals(sagaData.getTxEntities().get(localTxId_3).getState(), TxState.FAILED);
       assertEquals(sagaData.getCompensationRunningCounter().intValue(), 0);
-      assertThat(eventList, is(sagaData.getEvents()));
+        MatcherAssert.assertThat(eventList, is(sagaData.getEvents()));
 
       system.stop(saga);
     }};

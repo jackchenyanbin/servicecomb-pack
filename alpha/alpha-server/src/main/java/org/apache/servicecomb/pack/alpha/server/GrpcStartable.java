@@ -20,6 +20,12 @@
 
 package org.apache.servicecomb.pack.alpha.server;
 
+import com.google.common.eventbus.EventBus;
+import io.grpc.BindableService;
+import io.grpc.Server;
+import io.grpc.ServerBuilder;
+import io.grpc.netty.GrpcSslContexts;
+import io.grpc.netty.NettyServerBuilder;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.ServerChannel;
 import io.netty.channel.epoll.EpollEventLoopGroup;
@@ -28,31 +34,25 @@ import io.netty.channel.kqueue.KQueueEventLoopGroup;
 import io.netty.channel.kqueue.KQueueServerSocketChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.ssl.ClientAuth;
+import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.SslProvider;
+import org.apache.servicecomb.pack.alpha.core.event.GrpcStartableStartedEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.net.ssl.SSLException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.channels.ServerSocketChannel;
-import java.util.*;
+import java.util.Arrays;
+import java.util.OptionalInt;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
-
-import javax.net.ssl.SSLException;
-
-import com.google.common.eventbus.EventBus;
-import org.apache.servicecomb.pack.alpha.core.event.GrpcStartableStartedEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import io.grpc.BindableService;
-import io.grpc.Server;
-import io.grpc.ServerBuilder;
-import io.grpc.netty.GrpcSslContexts;
-import io.grpc.netty.NettyServerBuilder;
-import io.netty.handler.ssl.ClientAuth;
-import io.netty.handler.ssl.SslContextBuilder;
-import io.netty.handler.ssl.SslProvider;
 
 public class GrpcStartable implements ServerStartable {
 
@@ -111,7 +111,8 @@ public class GrpcStartable implements ServerStartable {
         new InetSocketAddress(serverConfig.getHost(), port))
         .channelType(selectorServerChannel())
         .bossEventLoopGroup(selectorEventLoopGroup(1))
-        .workerEventLoopGroup(selectorEventLoopGroup(0));
+            .workerEventLoopGroup(selectorEventLoopGroup(0))
+            .maxInboundMessageSize(serverConfig.getGrpcMaxMessageSize());
   }
 
   private SslContextBuilder getSslContextBuilder(GrpcServerConfig config) {

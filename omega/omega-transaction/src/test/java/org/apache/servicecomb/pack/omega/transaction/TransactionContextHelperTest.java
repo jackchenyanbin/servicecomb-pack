@@ -17,23 +17,23 @@
 
 package org.apache.servicecomb.pack.omega.transaction;
 
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
-import java.util.UUID;
-
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.TransactionContext;
 import org.apache.servicecomb.pack.omega.context.TransactionContextProperties;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.UUID;
+
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TransactionContextHelperTest {
 
@@ -62,8 +62,8 @@ public class TransactionContextHelperTest {
   public void testExtractTransactionContext() {
 
     TransactionContext result = transactionContextHelper.extractTransactionContext(new Object[] {txContextProperties});
-    assertThat(result.globalTxId(), is(transactionGlobalTxId));
-    assertThat(result.localTxId(), is(transactionLocalTxId));
+      MatcherAssert.assertThat(result.globalTxId(), is(transactionGlobalTxId));
+      MatcherAssert.assertThat(result.localTxId(), is(transactionLocalTxId));
 
     result = transactionContextHelper.extractTransactionContext(new Object[] {});
     assertNull(result);
@@ -72,11 +72,11 @@ public class TransactionContextHelperTest {
     assertNull(result);
 
     result = transactionContextHelper.extractTransactionContext(new Object[] {txContext});
-    assertThat(result, is(txContext));
+      MatcherAssert.assertThat(result, is(txContext));
 
     TransactionContext otherTx = Mockito.mock(TransactionContext.class);
     result = transactionContextHelper.extractTransactionContext(new Object[] {otherTx, txContextProperties});
-    assertThat(result, is(otherTx));
+      MatcherAssert.assertThat(result, is(otherTx));
   }
 
   @Test

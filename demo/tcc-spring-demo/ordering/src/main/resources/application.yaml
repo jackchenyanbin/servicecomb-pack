@@ -28,8 +28,8 @@ spring:
     hibernate:
       ddl-auto: create-drop
       naming:
-        physical-strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
-        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
 
 omega:
   spec:
@@ -38,3 +38,11 @@ omega:
 alpha:
   cluster:
     address: alpha-server.servicecomb.io:8080
+
+inventory:
+  service:
+    address: http://inventory.servicecomb.io:8080
+
+payment:
+  service:
+    address: http://payment.servicecomb.io:8080

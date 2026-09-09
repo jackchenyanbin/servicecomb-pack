@@ -17,25 +17,9 @@
 
 package org.apache.servicecomb.pack.omega.connector.grpc.saga;
 
-import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
-import static java.lang.Thread.State.TERMINATED;
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
 import com.google.common.collect.ImmutableList;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.Callable;
 import org.apache.servicecomb.pack.omega.connector.grpc.AlphaClusterConfig;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.FastestSender;
 import org.apache.servicecomb.pack.omega.connector.grpc.core.LoadBalanceContext;
@@ -48,9 +32,26 @@ import org.apache.servicecomb.pack.omega.transaction.SagaMessageSender;
 import org.apache.servicecomb.pack.omega.transaction.TxAbortedEvent;
 import org.apache.servicecomb.pack.omega.transaction.TxEvent;
 import org.apache.servicecomb.pack.omega.transaction.TxStartedEvent;
+import org.hamcrest.MatcherAssert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mockito;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.Callable;
+
+import static com.seanyinx.github.unit.scaffolding.AssertUtils.expectFailing;
+import static java.lang.Thread.State.TERMINATED;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
   @Override
@@ -101,12 +102,12 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
     messageSender.send(event);
     messageSender.send(event);
 
-    assertThat(eventsMap.get(deadPort).size(), is(1));
-    assertThat(eventsMap.get(deadPort).peek().toString(), is(event.toString()));
+      MatcherAssert.assertThat(eventsMap.get(deadPort).size(), is(1));
+      MatcherAssert.assertThat(eventsMap.get(deadPort).peek().toString(), is(event.toString()));
 
     int livePort = deadPort == 8080 ? 8090 : 8080;
-    assertThat(eventsMap.get(livePort).size(), is(2));
-    assertThat(eventsMap.get(livePort).peek().toString(), is(event.toString()));
+      MatcherAssert.assertThat(eventsMap.get(livePort).size(), is(2));
+      MatcherAssert.assertThat(eventsMap.get(livePort).peek().toString(), is(event.toString()));
 
     // restart killed server in order not to affect other tests
     startServerOnPort(deadPort);
@@ -135,9 +136,9 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
     messageSender.send(abortedEvent);
 
     // restarted server gets priority, since it had no traffic
-    assertThat(eventsMap.get(deadPort).size(), is(2));
-    assertThat(eventsMap.get(deadPort).poll().toString(), is(event.toString()));
-    assertThat(eventsMap.get(deadPort).poll().toString(), is(abortedEvent.toString()));
+      MatcherAssert.assertThat(eventsMap.get(deadPort).size(), is(2));
+      MatcherAssert.assertThat(eventsMap.get(deadPort).poll().toString(), is(event.toString()));
+      MatcherAssert.assertThat(eventsMap.get(deadPort).poll().toString(), is(abortedEvent.toString()));
 
     await().atMost(3, SECONDS).until(new Callable<Boolean>() {
 
@@ -160,7 +161,7 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
         try {
           messageSender.send(event);
         } catch (Exception ex) {
-          assertThat(ex.getMessage().endsWith("Failed to get reconnected sender"), is(true));
+            MatcherAssert.assertThat(ex.getMessage().endsWith("Failed to get reconnected sender"), is(true));
         }
       }
     });
@@ -186,12 +187,12 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
       }
     });
 
-    assertThat(connected.get(8080), contains("Connected " + serviceName));
-    assertThat(connected.get(8090), contains("Connected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8080), contains("Connected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8090), contains("Connected " + serviceName));
 
     messageSender.onDisconnected();
-    assertThat(connected.get(8080), contains("Connected " + serviceName, "Disconnected " + serviceName));
-    assertThat(connected.get(8090), contains("Connected " + serviceName, "Disconnected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8080), contains("Connected " + serviceName, "Disconnected " + serviceName));
+      MatcherAssert.assertThat(connected.get(8090), contains("Connected " + serviceName, "Disconnected " + serviceName));
   }
 
   @Test
@@ -234,8 +235,8 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
     messageSender.send(event);
     messageSender.send(event);
 
-    assertThat(eventsMap.get(8080).size(), is(3));
-    assertThat(eventsMap.get(8090).size(), is(1));
+      MatcherAssert.assertThat(eventsMap.get(8080).size(), is(3));
+      MatcherAssert.assertThat(eventsMap.get(8090).size(), is(1));
   }
 
   @Test
@@ -244,7 +245,7 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
       newMessageSender(new String[0]);
       expectFailing(IllegalArgumentException.class);
     } catch (IllegalArgumentException e) {
-      assertThat(e.getMessage(), is("No reachable cluster address provided"));
+        MatcherAssert.assertThat(e.getMessage(), is("No reachable cluster address provided"));
     }
   }
 
@@ -261,7 +262,7 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
         try {
           messageSender.send(event);
         } catch (OmegaException ex) {
-          assertThat(ex.getMessage().endsWith("all alpha server is down."), is(true));
+            MatcherAssert.assertThat(ex.getMessage().endsWith("all alpha server is down."), is(true));
         }
       }
     });
@@ -275,8 +276,8 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
       }
     });
 
-    assertThat(eventsMap.get(8080).isEmpty(), is(true));
-    assertThat(eventsMap.get(8090).isEmpty(), is(true));
+      MatcherAssert.assertThat(eventsMap.get(8080).isEmpty(), is(true));
+      MatcherAssert.assertThat(eventsMap.get(8090).isEmpty(), is(true));
 
     //TODO:it seems in Windows environment we need wait a short time in order to make sure reconnect mechanism work
     Thread.sleep(2000);
@@ -308,11 +309,11 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
 
   @Test
   public void forwardSendResult() {
-    assertThat(messageSender.send(event).aborted(), is(false));
+      MatcherAssert.assertThat(messageSender.send(event).aborted(), is(false));
 
     TxEvent rejectEvent = new TxStartedEvent(globalTxId, localTxId, parentTxId, "reject", 0, "", 0,
         0, 0, 0, 0, "blah");
-    assertThat(messageSender.send(rejectEvent).aborted(), is(true));
+      MatcherAssert.assertThat(messageSender.send(rejectEvent).aborted(), is(true));
   }
 
   @Test
@@ -324,7 +325,7 @@ public class SagaLoadBalancedSenderTest extends SagaLoadBalancedSenderTestBase {
           messageSender.send(event);
           expectFailing(OmegaException.class);
         } catch (OmegaException e) {
-          assertThat(e.getMessage().endsWith("interruption"), is(true));
+            MatcherAssert.assertThat(e.getMessage().endsWith("interruption"), is(true));
         }
       }
     });

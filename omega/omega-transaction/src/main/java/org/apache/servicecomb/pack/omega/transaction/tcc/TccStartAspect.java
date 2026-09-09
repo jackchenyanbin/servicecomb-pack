@@ -16,18 +16,20 @@
  */
 package org.apache.servicecomb.pack.omega.transaction.tcc;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Method;
-
 import org.apache.servicecomb.pack.omega.context.OmegaContext;
 import org.apache.servicecomb.pack.omega.context.annotations.TccStart;
 import org.apache.servicecomb.pack.omega.transaction.OmegaException;
+import org.apache.servicecomb.pack.omega.transaction.OmegaTransactionProperties;
+import org.apache.servicecomb.pack.omega.transaction.TransactionTimeoutResolver;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
 
 @Aspect
 public class TccStartAspect {
@@ -37,17 +39,27 @@ public class TccStartAspect {
 
   private final OmegaContext context;
 
+  private final OmegaTransactionProperties properties;
+
   public TccStartAspect(TccMessageSender tccMessageSender, OmegaContext context) {
+    this(tccMessageSender, context, new OmegaTransactionProperties());
+  }
+
+  public TccStartAspect(TccMessageSender tccMessageSender, OmegaContext context,
+                        OmegaTransactionProperties properties) {
     this.context = context;
     this.tccStartAnnotationProcessor = new TccStartAnnotationProcessor(context, tccMessageSender);
+    this.properties = properties;
   }
 
   @Around("execution(@org.apache.servicecomb.pack.omega.context.annotations.TccStart * *(..)) && @annotation(tccStart)")
   Object advise(ProceedingJoinPoint joinPoint, TccStart tccStart) throws Throwable {
     initializeOmegaContext();
     Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
+    int timeout = TransactionTimeoutResolver.resolve(tccStart.timeout(),
+            properties.getTcc().getDefaultTimeout());
 
-    tccStartAnnotationProcessor.preIntercept(context.globalTxId(), method.toString(), tccStart.timeout());
+    tccStartAnnotationProcessor.preIntercept(context.globalTxId(), method.toString(), timeout);
     LOG.debug("Initialized context {} before execution of method {}", context, method.toString());
 
     try {

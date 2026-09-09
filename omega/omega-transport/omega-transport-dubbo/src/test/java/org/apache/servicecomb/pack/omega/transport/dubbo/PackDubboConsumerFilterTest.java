@@ -15,19 +15,18 @@ package org.apache.servicecomb.pack.omega.transport.dubbo;/*
  * limitations under the License.
  */
 
+import org.apache.dubbo.rpc.Invocation;
+import org.apache.servicecomb.pack.omega.context.IdGenerator;
+import org.apache.servicecomb.pack.omega.context.OmegaContext;
+import org.hamcrest.MatcherAssert;
+import org.junit.Before;
+import org.junit.Test;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import org.apache.servicecomb.pack.omega.context.IdGenerator;
-import org.apache.servicecomb.pack.omega.context.OmegaContext;
-import org.junit.Before;
-import org.junit.Test;
-
-import org.apache.dubbo.rpc.Invocation;
-
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -59,7 +58,7 @@ public class PackDubboConsumerFilterTest {
 
     filter.invoke(null, invocation);
 
-    assertThat(invocation.getAttachments().isEmpty(), is(true));
+      MatcherAssert.assertThat(invocation.getAttachments().isEmpty(), is(true));
   }
 
   @Test
@@ -72,7 +71,7 @@ public class PackDubboConsumerFilterTest {
 
     filter.invoke(null, invocation);
 
-    assertThat(invocation.getAttachments().get(OmegaContext.GLOBAL_TX_ID_KEY), is(globalTxId));
-    assertThat(invocation.getAttachments().get(OmegaContext.LOCAL_TX_ID_KEY), is(localTxId));
+      MatcherAssert.assertThat(invocation.getAttachments().get(OmegaContext.GLOBAL_TX_ID_KEY), is(globalTxId));
+      MatcherAssert.assertThat(invocation.getAttachments().get(OmegaContext.LOCAL_TX_ID_KEY), is(localTxId));
   }
 }
