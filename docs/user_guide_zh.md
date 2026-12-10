@@ -2,11 +2,12 @@
 [![EN doc](https://img.shields.io/badge/document-English-blue.svg)](user_guide.md)
 
 ## 准备环境
-1. 安装[JDK 1.8][jdk]
-2. 安装[Maven 3.x][maven]
-3. 安装[Docker][docker]
 
-[jdk]: http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html
+1. 安装[JDK 17][jdk]
+2. 安装[Maven 3.6+][maven]（或直接使用仓库自带的 `mvnw`）
+3. 安装[Docker][docker]（可选，仅构建 docker 镜像时需要）
+
+[jdk]: https://adoptium.net/
 [maven]: https://maven.apache.org/install.html
 [docker]: https://www.docker.com/get-docker
 
@@ -60,6 +61,8 @@ Saga可通过以下任一方式进行构建：
 |  groupId    | org.apache.servicecomb.saga     |  org.apache.servicecomb.pack   |
 | Package Name | org.apache.servicecomb.saga     |  org.apache.servicecomb.pack   |
 
+**注意**: 从 0.8.0 开始 Pack 基于 Spring Boot 3.3.x 并要求 JDK 17，因此使用 `jakarta.*` 命名空间（如
+`jakarta.transaction.Transactional`）代替 `javax.*`。
 
 ### Saga 支持 
 添加Saga的注解及相应的补偿方法
@@ -78,7 +81,7 @@ Saga可通过以下任一方式进行构建：
 
 2. 在子事务处添加 `@Compensable` 的注解并指明其对应的补偿方法。
    ```java
-   import javax.transaction.Transactional;
+   import jakarta.transaction.Transactional;
    import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
    
    @Compensable(timeout=5, compensationMethod="cancel")
@@ -262,7 +265,7 @@ public void bar() {
 
 2. 在子事务尝试方法处添加 `@Participate` 的注解并指明其对应的执行以及补偿方法名, 
     ```java
-    import javax.transaction.Transactional;
+    import jakarta.transaction.Transactional;
     import org.apache.servicecomb.pack.omega.transaction.annotations.Participate;
       
     @Participate(confirmMethod = "confirm", cancelMethod = "cancel")
@@ -336,6 +339,29 @@ omega:
 
 **注意:** 当前 TCC 实现尚未真正启用超时，`omega.tcc.default-timeout` 仅用于保持配置的一致性。
 
+## Alpha 数据源配置
+
+在默认的 `saga-db` 规格下，Alpha 从 `alpha.spec.saga.db.datasource` 相关属性读取数据源配置（绑定到
+`SpecSagaDbProperties`，并注册为首要的 `DataSourceProperties`）；在 `tcc-db` 规格下对应的是
+`alpha.spec.tcc.db.datasource`。标准的 `spring.datasource.*` 属性在这两种模式下**不会生效**。
+
+```yaml
+alpha:
+  spec:
+    saga:
+      db:
+        datasource:
+          driver-class-name: org.postgresql.Driver
+          username: saga
+          password: password
+          url: jdbc:postgresql://127.0.0.1:5432/saga?useSSL=false
+          platform: postgresql
+          continue-on-error: false
+```
+
+`platform` 属性与 `spring.sql.init.mode: always` 配合，决定启动时执行的建表脚本：`postgresql` 对应
+`schema-postgresql.sql`，`mysql` 对应 `schema-mysql.sql`。`continue-on-error: false` 表示建表脚本执行失败时中止启动。
+
 ## 如何运行
 1. 运行postgreSQL,
    ```bash
@@ -347,11 +373,11 @@ omega:
 2. 运行alpha。在运行alpha前，请确保postgreSQL已正常启动。可通过docker或可执行文件的方式来启动alpha。
    * 通过docker运行：
       ```bash
-      docker run -d -p 8080:8080 -p 8090:8090 -e "JAVA_OPTS=-Dspring.profiles.active=prd -Dspring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" alpha-server:${saga_version}
+      docker run -d -p 8080:8080 -p 8090:8090 -e "JAVA_OPTS=-Dspring.profiles.active=prd -Dalpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" alpha-server:${saga_version}
       ```
    * 通过可执行文件运行：
       ```bash
-      java -Dspring.profiles.active=prd -D"spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" -jar alpha-server-${saga_version}-exec.jar
+      java -Dspring.profiles.active=prd -D"alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" -jar alpha-server-${saga_version}-exec.jar
       ```
 
    **注意**: 请在执行命令前将`${saga_version}`和`${host_address}`更改为实际值。
@@ -392,9 +418,9 @@ omega:
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --spring.cloud.consul.enabled=true \
      --spring.cloud.consul.host=${consul_host} \
      --spring.cloud.consul.port=${consul_port} \
@@ -468,21 +494,19 @@ omega:
 
    - spring boot 版本兼容
 
-     如果你的项目使用的不是 spring boot 2.3.X 版本，那么请参照此列表增加兼容的spring-cloud-starter-consul-discovery版本
-
-     | spring boot   | spring-cloud-starter-consul-discovery |
-     | ------------- | ------------------------------------- |
-     | 2.3.12.RELEASE | 2.2.8.RELEASE                        |
-     | 2.1.x.RELEASE | 2.1.1.RELEASE                         |
-     | 2.0.x.RELEASE | 2.0.2.RELEASE                         |
+     Pack 0.8.0 基于 Spring Boot 3.3.x 与 Spring Cloud 2023.0.x（spring-cloud-starter-consul-discovery
+     4.1.x）构建。如果你的应用使用其他 Spring Boot 3.x 版本，请导入匹配的 Spring Cloud 版本序列（Spring Boot 3.2.x/3.3.x 对应
+     2023.0.x，Spring Boot 3.0.x/3.1.x 对应 2022.0.x），而不是单独指定 starter 版本。
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-consul-discovery</artifactId>
-             <version>2.2.8.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -508,9 +532,9 @@ omega:
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --eureka.client.enabled=true \
      --eureka.client.service-url.defaultZone=http://127.0.0.1:8761/eureka \  
      --spring.profiles.active=prd 
@@ -578,21 +602,19 @@ omega:
 
    * spring boot 版本兼容
 
-     如果你的项目使用的不是 spring boot 2.3.X 版本，那么请参照此列表增加兼容的spring-cloud-starter-consul-discovery版本
-
-     | spring boot   | spring-cloud-starter-netflix-eureka-client |
-     |--------------------------------------------| ------------------------------------------ |
-     | 2.3.12.RELEASE | 2.2.10.RELEASE                             | 
-     | 2.1.x.RELEASE | 2.1.1.RELEASE                              |
-     | 2.0.x.RELEASE | 2.0.3.RELEASE                              |
+     Pack 0.8.0 基于 Spring Boot 3.3.x 与 Spring Cloud 2023.0.x（spring-cloud-starter-netflix-eureka-client
+     4.1.x）构建。如果你的应用使用其他 Spring Boot 3.x 版本，请导入匹配的 Spring Cloud 版本序列（Spring Boot 3.2.x/3.3.x 对应
+     2023.0.x，Spring Boot 3.0.x/3.1.x 对应 2022.0.x），而不是单独指定 starter 版本。
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-             <version>2.2.10.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -608,9 +630,9 @@ omega:
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --spring.cloud.zookeeper.enabled=true \
      --spring.cloud.zookeeper.connectString=${zookeeper_host}:${zookeeper_port} \
      --spring.profiles.active=prd 
@@ -703,21 +725,19 @@ omega:
 
    - spring boot 版本兼容
 
-     如果你的项目使用的不是 spring boot 2.3.X 版本，那么请参照此列表增加兼容的spring-cloud-starter-zookeeper-discovery版本
-
-     | spring boot    | spring-cloud-starter-zookeeper-discovery |
-     |------------------------------------------| -------------------------------------    |
-     | 2.3.12.RELEASE | 2.2.5.RELEASE                            | 
-     | 2.1.x.RELEASE  | 2.1.1.RELEASE                            |
-     | 1.5.17.RELEASE | 1.2.2.RELEASE                            |
+     Pack 0.8.0 基于 Spring Boot 3.3.x 与 Spring Cloud 2023.0.x（spring-cloud-starter-zookeeper-discovery
+     4.1.x）构建。如果你的应用使用其他 Spring Boot 3.x 版本，请导入匹配的 Spring Cloud 版本序列（Spring Boot 3.2.x/3.3.x 对应
+     2023.0.x，Spring Boot 3.0.x/3.1.x 对应 2022.0.x），而不是单独指定 starter 版本。
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-zookeeper-discovery</artifactId>
-             <version>2.2.5.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -733,9 +753,9 @@ omega:
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --spring.cloud.nacos.discovery.enabled=true \
      --spring.cloud.nacos.discovery.serverAddr=${nacos_host}:${nacos_port} \
      --nacos.client.enabled=true \
@@ -820,21 +840,19 @@ omega:
 
    - spring boot 版本兼容
 
-     如果你的项目使用的不是 spring boot 2.3.X 版本，那么请参照此列表增加兼容的spring-cloud-starter-alibaba-nacos-discovery版本
-
-     | spring boot    | spring-cloud-starter-alibaba-nacos-discovery |
-----------------| -------------  | -------------------------------------    |
-     | 2.3.12.RELEASE  | 2.2.6.RELEASE                            | 
-     | 2.1.x.RELEASE  | 0.2.2.RELEASE                            |
-     | 1.5.17.RELEASE | 0.1.2.RELEASE                            |
+     Pack 0.8.0 基于 Spring Boot 3.3.x 与 Spring Cloud Alibaba 2023.0.3.2 构建。如果你的应用使用其他 Spring Boot 3.x
+     版本，请导入匹配的 Spring Cloud Alibaba 版本序列（Spring Boot 3.2.x/3.3.x 对应 2023.0.x，Spring Boot 3.0.x/3.1.x 对应
+     2022.0.x），而不是单独指定 starter 版本。
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>com.alibaba.cloud</groupId>
-             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-             <version>2.2.6.RELEASE</version>
+             <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+             <version>2023.0.3.2</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -844,7 +862,21 @@ omega:
 
 ## 集群
 
-Alpha 可以通过部署多实例的方式保证高可用，使用 `alpha.cluster.master.enabled=true` 参数开启集群支持
+Alpha 可以通过部署多实例的方式保证高可用。使用 `alpha.cluster.master.enabled=true` 参数开启集群支持后，
+各实例通过数据库 `master_lock` 表竞选 master，事件扫描与归档任务只在 master 节点上执行。
+
+```yaml
+alpha:
+  cluster:
+    master:
+      enabled: true
+  spec:
+    saga:
+      db:
+        cluster:
+          type: jdbc     # 锁实现类型，默认 jdbc（基于 master_lock 表）
+          expire: 5000   # 锁超时时间（毫秒），默认 5000
+```
 
 ## Native transports
 
@@ -869,7 +901,7 @@ alpha:
         archive:
           enabled: true          # 是否开启归档任务，默认 false
           mode: DELETE           # DELETE 或 MIGRATE，默认 DELETE
-          retention-days: 30     # 只处理结束时间早于该保留期的全局事务，默认 30
+          retention-days: 7      # 只处理结束时间早于该保留期的全局事务，默认 7
           batch-size: 500        # 每次运行处理的最大全局事务数量，默认 500
           interval-seconds: 3600 # 两次归档运行之间的间隔（秒），默认 3600
 ```
@@ -878,7 +910,7 @@ alpha:
 |-----------------------------------------------|----------|---------------------------------------------------------------------|
 | `alpha.spec.saga.db.archive.enabled`          | `false`  | 开启或关闭归档任务。                                                |
 | `alpha.spec.saga.db.archive.mode`             | `DELETE` | `DELETE` 直接删除已完成的事件；`MIGRATE` 先将其迁移到备份表再删除。 |
-| `alpha.spec.saga.db.archive.retention-days`   | `30`     | 只处理结束时间早于保留期的全局事务。                                |
+| `alpha.spec.saga.db.archive.retention-days`   | `7`      | 只处理结束时间早于保留期的全局事务。                                |
 | `alpha.spec.saga.db.archive.batch-size`       | `500`    | 每次运行处理的最大全局事务数量。                                    |
 | `alpha.spec.saga.db.archive.interval-seconds` | `3600`   | 两次归档运行之间的间隔（秒）。                                      |
 
@@ -927,5 +959,5 @@ alpha:
 
 ## 升级指南
 
-[Pack 0.6.0 升级指南](./upgrade_guide/0.6.0-upgrade_guide_zh.md)
+[Pack 0.6.0 升级指南](./upgrade_guide/0.6.0-upgrade-guide_zh.md)
 

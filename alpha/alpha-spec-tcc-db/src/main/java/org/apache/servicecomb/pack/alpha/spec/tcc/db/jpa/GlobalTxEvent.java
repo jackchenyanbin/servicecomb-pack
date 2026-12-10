@@ -17,13 +17,14 @@
 
 package org.apache.servicecomb.pack.alpha.spec.tcc.db.jpa;
 
-import java.util.Date;
-import java.util.Objects;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
+import java.util.Date;
+import java.util.Objects;
 
 @Entity
 @Table(name = "tcc_global_tx_event")
@@ -42,7 +43,7 @@ public class GlobalTxEvent {
   private Date creationTime;
   private Date lastModified;
 
-  private GlobalTxEvent() {
+    public GlobalTxEvent() {
   }
 
   public GlobalTxEvent(String serviceName, String instanceId, String globalTxId, String localTxId, String parentTxId,  String txType, String status) {

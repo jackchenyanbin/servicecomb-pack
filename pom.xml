@@ -46,7 +46,7 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <java.version>17</java.version>
     <maven.compiler.release>17</maven.compiler.release>
-    <revision>0.8.0</revision>
+    <revision>0.8.1</revision>
     <!-- Root directory of the multi-module build (the directory that holds .mvn).
          Declared statically so ${root.basedir} always resolves, even when the
          directory-maven-plugin is not active (e.g. the docker profile is disabled

@@ -46,7 +46,9 @@ openssl pkcs8 -topk8 -nocrypt -in server.key -out server.pem
 
 ## Enable TLS for Alpha Server
 
-1. Edit the application.yaml file for alpha-server, add the ssl configuration under the `alpha.server` section.
+1. Edit the application.yaml file for alpha-server, add the ssl configuration under the `alpha.server` section. The
+   shipped application.yaml already contains this configuration under the `ssl` profile, so you can also enable it by
+   starting alpha with `--spring.profiles.active=ssl`.
 
 ```
 alpha:

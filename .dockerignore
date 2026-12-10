@@ -1,0 +1,5 @@
+# Keep the build context minimal: only the alpha-server executable jar is needed.
+# Build the jar first:
+#   mvnw -pl alpha/alpha-server -am package -DskipTests
+*
+!alpha/alpha-server/target/saga/*-exec.jar

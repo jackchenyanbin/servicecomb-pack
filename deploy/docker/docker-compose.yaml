@@ -1,0 +1,74 @@
+## ---------------------------------------------------------------------------
+## Licensed to the Apache Software Foundation (ASF) under one or more
+## contributor license agreements.  See the NOTICE file distributed with
+## this work for additional information regarding copyright ownership.
+## The ASF licenses this file to You under the Apache License, Version 2.0
+## (the "License"); you may not use this file except in compliance with
+## the License.  You may obtain a copy of the License at
+##
+##      http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+## ---------------------------------------------------------------------------
+
+# Start alpha-server with a PostgreSQL backend:
+#   mvnw -pl alpha/alpha-server -am package -DskipTests
+#   docker compose -f deploy/docker/docker-compose.yaml up -d --build
+# Then check http://localhost:8090/actuator/health
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: saga
+      POSTGRES_USER: saga
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # initialize the schema on the first startup, the script is idempotent
+      - ../../alpha/alpha-server/src/main/resources/schema-postgresql.sql:/docker-entrypoint-initdb.d/schema-postgresql.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U saga -d saga" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  alpha-server:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: alpha-server:0.8.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # override the datasource through Spring relaxed binding
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_URL: jdbc:postgresql://postgres:5432/saga
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_USERNAME: saga
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_PASSWORD: password
+      ALPHA_SPEC_TCC_DB_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      ALPHA_SPEC_TCC_DB_DATASOURCE_URL: jdbc:postgresql://postgres:5432/saga
+      ALPHA_SPEC_TCC_DB_DATASOURCE_USERNAME: saga
+      ALPHA_SPEC_TCC_DB_DATASOURCE_PASSWORD: password
+      # archive/backup of the finished saga transactions, uncomment to enable
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_ENABLED: "true"
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_MODE: MIGRATE          # DELETE or MIGRATE, default DELETE
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_RETENTION_DAYS: "7"    # default 7
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_BATCH_SIZE: "500"      # default 500
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_INTERVAL_SECONDS: "3600" # default 3600
+    ports:
+      - "8090:8090" # HTTP/actuator
+      - "8080:8080" # gRPC
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8090/actuator/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  postgres-data:

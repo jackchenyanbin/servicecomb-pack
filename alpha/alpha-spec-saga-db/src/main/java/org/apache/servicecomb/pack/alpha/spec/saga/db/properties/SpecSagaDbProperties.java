@@ -49,7 +49,7 @@ public class SpecSagaDbProperties {
    *
    * alpha.spec.saga.db.archive.enabled enable or disable the archive task, default false
    * alpha.spec.saga.db.archive.mode delete the finished events or migrate them into backup tables, default delete
-   * alpha.spec.saga.db.archive.retention-days only handle the global transactions ended before the retention period, default 30
+   * alpha.spec.saga.db.archive.retention-days only handle the global transactions ended before the retention period, default 7
    * alpha.spec.saga.db.archive.batch-size the max number of global transactions handled per run, default 500
    * alpha.spec.saga.db.archive.interval-seconds the interval between two archive runs, default 3600
    */
@@ -58,7 +58,7 @@ public class SpecSagaDbProperties {
 
     private ArchiveMode mode = ArchiveMode.DELETE;
 
-    private int retentionDays = 30;
+    private int retentionDays = 7;
 
     private int batchSize = 500;
 

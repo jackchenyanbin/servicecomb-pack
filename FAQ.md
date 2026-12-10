@@ -2,7 +2,9 @@
 
 **Q1: Is Saga executed synchronously or asynchronously？Will Saga not be finished until all sub-transaction finished?**
 
-Currently Saga is executed synchronously. Asynchronous mode will be implemented in future.
+The default `saga-db` specification executes Saga synchronously. An asynchronous state-machine based implementation is
+already provided by the `saga-akka` specification, see [Saga-Akka Specifications](docs/spec-saga-akka/fsm_manual.md) for
+details.
 
 
 **Q2: How are sub-transactions executed by Saga, in parallel or in sequence?**
@@ -45,6 +47,6 @@ Saga Alpha will try to continue Saga execution after service restart.
 
 Check this [doc](docs/faq/en/how_to_use_mysql_as_alpha_backend_database.md)
 
-**Q9: How to resolve the issue that Omega cannot run the command from Alpha?
+**Q9: How to resolve the issue that Omega cannot run the command from Alpha?**
 
 Check this [doc](docs/faq/en/omega-cannot-run-command-from-alpha.md)

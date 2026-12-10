@@ -53,9 +53,12 @@ alpha:
             refresh-time: 5000
       db:
         datasource:
-          username: sa
-          password:
-          url: jdbc:hsqldb:mem:saga
+          driver-class-name: org.postgresql.Driver
+          username: postgres
+          password: 123456
+          url: jdbc:postgresql://127.0.0.1:5432/tx-manager
+          platform: postgresql
+          continue-on-error: false
         cluster:
           enabled: true
           type: jdbc
@@ -63,16 +66,19 @@ alpha:
         archive:
           enabled: false # Archive or clean up the finished saga transactions periodically
           mode: delete # delete: remove the finished events, migrate: move them into backup tables first
-          retention-days: 30 # Only handle the global transactions ended before the retention period
+          retention-days: 7 # Only handle the global transactions ended before the retention period
           batch-size: 500 # Max number of global transactions handled per run
           interval-seconds: 3600 # Interval between two archive runs
     tcc:
       db:
         memory-mode: true
         datasource:
-          username: sa
-          password:
-          url: jdbc:hsqldb:mem:saga
+          driver-class-name: org.postgresql.Driver
+          username: postgres
+          password: 123456
+          url: jdbc:postgresql://127.0.0.1:5432/tx-manager
+          platform: postgresql
+          continue-on-error: false
   feature:
     nativetransport: false # Default disabled Netty Native Transport
 
@@ -93,14 +99,26 @@ spring:
       auto-registration:
         enabled: false
     consul:
+      enabled: false
       host: 0.0.0.0
       port: 8500
       discovery:
+        enabled: false
         serviceName: {spring.application.name}
         healthCheckPath: /actuator/health
         healthCheckInterval: 10s
         instanceId: ${spring.application.name}-${alpha.server.host}-${random.value}
         tags: alpha-server-host=${alpha.server.host},alpha-server-port=${alpha.server.port}
+    zookeeper:
+      enabled: false
+      connect-string: 127.0.0.1:2181
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    nacos:
+      discovery:
+        enabled: false
 
 eureka:
   client:
@@ -213,15 +231,18 @@ spring:
     activate:
       on-profile: mysql
   datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
     username: saga
     password: password
     url: jdbc:mysql://mysql.servicecomb.io:3306/saga?useSSL=false
-    platform: mysql
-    continue-on-error: false
   jpa:
     properties:
       eclipselink:
         ddl-generation: none
+  sql:
+    init:
+      platform: ${spring.config.activate.on-profile}
+      continue-on-error: false
 
 ---
 spring:

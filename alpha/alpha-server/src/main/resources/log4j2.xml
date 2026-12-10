@@ -30,14 +30,24 @@
       </PatternLayout>
     </Console>
     <RollingFile name="FileAppender" fileName="logs/${sys:log-file-name}.log"
-      filePattern="logs/${sys:log-file-name}-%d{yyyy-MM-dd}-%i.log">
+                 filePattern="logs/${sys:log-file-name}-%d{yyyy-MM-dd}-%i.log.gz">
       <PatternLayout>
         <Pattern>${LOG_PATTERN}</Pattern>
       </PatternLayout>
       <Policies>
+        <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
         <SizeBasedTriggeringPolicy size="100MB" />
       </Policies>
-      <DefaultRolloverStrategy max="10"/>
+      <DefaultRolloverStrategy max="10">
+        <!-- delete the rolled logs older than 7 days, or when the total size exceeds 1GB -->
+        <Delete basePath="logs" maxDepth="1">
+          <IfFileName glob="${sys:log-file-name}-*.log.gz"/>
+          <IfAny>
+            <IfLastModified age="7d"/>
+            <IfAccumulatedFileSize exceeds="1GB"/>
+          </IfAny>
+        </Delete>
+      </DefaultRolloverStrategy>
     </RollingFile>
     <Async name="ASYNC">
       <AppenderRef ref="FileAppender"/>

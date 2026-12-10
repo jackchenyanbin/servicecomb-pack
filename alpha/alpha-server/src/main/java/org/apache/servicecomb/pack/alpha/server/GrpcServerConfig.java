@@ -29,7 +29,7 @@ public class GrpcServerConfig {
     @Value("${alpha.server.port}")
     private int port;
 
-    @Value("${alpha.server.initialPort}")
+    @Value("${alpha.server.initialPort:9000}")
     private int initialPort;
 
     @Value("${alpha.server.portAutoIncrement:true}")

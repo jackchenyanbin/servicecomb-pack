@@ -3,11 +3,12 @@
 
 ## Prerequisites
 You will need:
-1. [JDK 1.8][jdk]
-2. [Maven 3.x][maven]
-3. [Docker][docker]
 
-[jdk]: http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html
+1. [JDK 17][jdk]
+2. [Maven 3.6+][maven] (or the `mvnw` wrapper shipped with the repository)
+3. [Docker][docker] (optional, only needed for building docker images)
+
+[jdk]: https://adoptium.net/
 [maven]: https://maven.apache.org/install.html
 [docker]: https://www.docker.com/get-docker
 
@@ -60,6 +61,9 @@ After executing either one of the above command, you will find alpha server's ex
 |  groupId    | org.apache.servicecomb.saga     |  org.apache.servicecomb.pack   |
 | Package Name | org.apache.servicecomb.saga     |  org.apache.servicecomb.pack   |
 
+**Note**: Since 0.8.0 Pack is based on Spring Boot 3.3.x and requires JDK 17, so the `jakarta.*` namespace (e.g.
+`jakarta.transaction.Transactional`) is used instead of `javax.*`.
+
 ### Saga Support
 Add saga annotations and corresponding compensation methods
 Take a transfer money application as an example:
@@ -77,7 +81,7 @@ Take a transfer money application as an example:
 
 2. Add `@Compensable` at the sub-transaction and specify its corresponding compensation method.
    ```java
-   import javax.transaction.Transactional;
+   import jakarta.transaction.Transactional;
    import org.apache.servicecomb.pack.omega.transaction.annotations.Compensable;
    
    @Compensable(timeout=5, compensationMethod="cancel")
@@ -118,7 +122,8 @@ Take a transfer money application as an example:
 
 6. Since pack-0.3.0,  you can access the [OmegaContext](https://github.com/apache/servicecomb-pack/blob/master/omega/omega-context/src/main/java/org/apache/servicecomb/pack/omega/context/OmegaContext.java) for the gloableTxId and localTxId in the @Compensable annotated method or the cancel method.
 
-7. Sinc pack-0.7.0, You can change the distributed transaction specification through the alpha.spec.names parameter, currently supported modes are saga-db (default), tcc-db, saga-akka
+7. Since pack-0.7.0, You can change the distributed transaction specification through the alpha.spec.names parameter,
+   currently supported modes are saga-db (default), tcc-db, saga-akka
 #### <a name="explicit-tx-context-passing"></a>Passing transaction context explicitly
 
 In most cases, Omega passing the transaction context for you transparently (see [Inter-Service Communication](design.md#comm) for details). Transaction context passing is implemented in a way of injecting transaction context information on the sender side and extracting it on the receiver side. Below is an example to illustrate this process:
@@ -261,7 +266,7 @@ Add TCC annotations and corresponding confirm and cancel methods
 
  2. add `@Participate` at the sub-transaction and specify its corresponding compensation method
     ```java
-    import javax.transaction.Transactional;
+    import jakarta.transaction.Transactional;
     import org.apache.servicecomb.pack.omega.transaction.annotations.Participate;
     
     @Participate(confirmMethod = "confirm", cancelMethod = "cancel")
@@ -337,6 +342,32 @@ refresh). A refreshed value takes effect on the next transaction without restart
 **Note:** The current TCC implementation does not enforce the timeout yet, `omega.tcc.default-timeout` is provided for
 configuration consistency.
 
+## Alpha datasource configuration
+
+In the default `saga-db` specification, Alpha reads its datasource from the `alpha.spec.saga.db.datasource` properties
+(bound to `SpecSagaDbProperties` and registered as the primary `DataSourceProperties`). In the `tcc-db` specification
+the
+counterpart is `alpha.spec.tcc.db.datasource`. The standard `spring.datasource.*` properties do **not** take effect in
+these two modes.
+
+```yaml
+alpha:
+   spec:
+      saga:
+         db:
+            datasource:
+               driver-class-name: org.postgresql.Driver
+               username: saga
+               password: password
+               url: jdbc:postgresql://127.0.0.1:5432/saga?useSSL=false
+               platform: postgresql
+               continue-on-error: false
+```
+
+The `platform` property works together with `spring.sql.init.mode: always` to select the schema script executed at
+startup: `schema-postgresql.sql` for `postgresql`, `schema-mysql.sql` for `mysql`. `continue-on-error: false` makes the
+startup fail if the schema initialization fails.
+
 ## How to run
 1. run postgreSQL.
    ```bash
@@ -347,11 +378,11 @@ configuration consistency.
 2. run alpha. Before running alpha, please make sure postgreSQL is already up. You can run alpha through docker or executable file.
    * Run alpha through docker.
       ```bash
-      docker run -d -p 8080:8080 -p 8090:8090 -e "JAVA_OPTS=-Dspring.profiles.active=prd -Dspring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" alpha-server:${saga_version}
+      docker run -d -p 8080:8080 -p 8090:8090 -e "JAVA_OPTS=-Dspring.profiles.active=prd -Dalpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" alpha-server:${saga_version}
       ```
    * Run alpha through executable file.
       ```bash
-      java -Dspring.profiles.active=prd -D"spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" -jar alpha-server-${saga_version}-exec.jar
+      java -Dspring.profiles.active=prd -D"alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false" -jar alpha-server-${saga_version}-exec.jar
       ```
 
    **Note**: Please change `${pack_version}` and `${host_address}` to the actual value before you execute the command.
@@ -467,21 +498,20 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    - spring boot version compatible
 
-     If your project is not using spring boot 2.3.X, please refer to this list to add a compatible spring-cloud-starter-consul-discovery version
-
-     | spring boot   | spring-cloud-starter-consul-discovery |
-     | ------------- | ------------------------------------- |
-     | 2.3.12.RELEASE | 2.2.8.RELEASE                        |
-     | 2.1.x.RELEASE | 2.1.1.RELEASE                         |
-     | 2.0.x.RELEASE | 2.0.2.RELEASE                         |
+     Pack 0.8.0 is built with Spring Boot 3.3.x and Spring Cloud 2023.0.x (spring-cloud-starter-consul-discovery 4.1.x).
+     If your application uses another Spring Boot 3.x version, please import the matching Spring Cloud release train
+     (2023.0.x for Spring Boot 3.2.x/3.3.x, 2022.0.x for Spring Boot 3.0.x/3.1.x) instead of pinning the starter
+     version.
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-consul-discovery</artifactId>
-             <version>2.2.8.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -580,21 +610,20 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    * spring boot version compatible
 
-     If your project is not using spring boot 2.3.X, please refer to this list to add a compatible spring-cloud-starter-netflix-eureka-client version
-
-     | spring boot   | spring-cloud-starter-netflix-eureka-client |
-     |--------------------------------------------| ------------------------------------------ |
-     | 2.3.12.RELEASE | 2.2.10.RELEASE                             |
-     | 2.1.x.RELEASE | 2.1.1.RELEASE                              |
-     | 2.0.x.RELEASE | 2.0.3.RELEASE                              |
+     Pack 0.8.0 is built with Spring Boot 3.3.x and Spring Cloud 2023.0.x (spring-cloud-starter-netflix-eureka-client
+     4.1.x). If your application uses another Spring Boot 3.x version, please import the matching Spring Cloud release
+     train (2023.0.x for Spring Boot 3.2.x/3.3.x, 2022.0.x for Spring Boot 3.0.x/3.1.x) instead of pinning the starter
+     version.
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-             <version>2.2.10.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -610,9 +639,9 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --spring.cloud.zookeeper.enabled=true \
      --spring.cloud.zookeeper.connectString=${zookeeper_host}:${zookeeper_port} \
      --spring.profiles.active=prd 
@@ -708,21 +737,20 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    - spring boot version compatible
 
-     If your project is not using spring boot 2.3.X, please refer to this list to add a compatible spring-cloud-starter-zookeeper-discovery version
-
-     | spring boot    | spring-cloud-starter-zookeeper-discovery |
-     |------------------------------------------| ------------------------------------- |
-     | 2.3.12.RELEASE | 2.2.5.RELEASE                            |
-     | 2.1.x.RELEASE  | 2.1.1.RELEASE                            |
-     | 1.5.17.RELEASE | 1.2.2.RELEASE                            |
+     Pack 0.8.0 is built with Spring Boot 3.3.x and Spring Cloud 2023.0.x (spring-cloud-starter-zookeeper-discovery
+     4.1.x). If your application uses another Spring Boot 3.x version, please import the matching Spring Cloud release
+     train (2023.0.x for Spring Boot 3.2.x/3.3.x, 2022.0.x for Spring Boot 3.0.x/3.1.x) instead of pinning the starter
+     version.
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>org.springframework.cloud</groupId>
-             <artifactId>spring-cloud-starter-zookeeper-discovery</artifactId>
-             <version>2.2.5.RELEASE</version>
+             <artifactId>spring-cloud-dependencies</artifactId>
+             <version>2023.0.5</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -741,9 +769,9 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    ```bash
    java -jar alpha-server-${saga_version}-exec.jar \ 
-     --spring.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
-     --spring.datasource.username=saga \
-     --spring.datasource.password=saga \
+     --alpha.spec.saga.db.datasource.url=jdbc:postgresql://${host_address}:5432/saga?useSSL=false \
+     --alpha.spec.saga.db.datasource.username=saga \
+     --alpha.spec.saga.db.datasource.password=saga \
      --spring.cloud.nacos.discovery.enabled=true \
      --spring.cloud.nacos.discovery.serverAddr=${nacos_host}:${nacos_port} \
      --nacos.client.enabled=true \
@@ -831,21 +859,19 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
    - spring boot version compatible
 
-     If your project is not using spring boot 2.3.X, please refer to this list to add a compatible spring-cloud-starter-alibaba-nacos-discovery version
-
-     | spring boot    | spring-cloud-starter-alibaba-nacos-discovery |
-----------------| -------------  | ------------------------------------- |
-     | 2.3.12.RELEASE  | 2.2.6.RELEASE                         |
-     | 2.1.x.RELEASE  | 0.2.2.RELEASE                         |
-     | 1.5.17.RELEASE | 0.1.2.RELEASE                         |
+     Pack 0.8.0 is built with Spring Boot 3.3.x and Spring Cloud Alibaba 2023.0.3.2. If your application uses another
+     Spring Boot 3.x version, please import the matching Spring Cloud Alibaba release train (2023.0.x for Spring Boot
+     3.2.x/3.3.x, 2022.0.x for Spring Boot 3.0.x/3.1.x) instead of pinning the starter version.
 
      ```xml
        <dependencyManagement>
          <dependencies>
            <dependency>
              <groupId>com.alibaba.cloud</groupId>
-             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-             <version>2.2.6.RELEASE</version>
+             <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+             <version>2023.0.3.2</version>
+             <type>pom</type>
+             <scope>import</scope>
            </dependency>
          </dependencies>
        </dependencyManagement>
@@ -858,7 +884,22 @@ Alpha instance can register to the discovery service, Omega obtains Alpha's inst
 
 ## Cluster
 
-Alpha can be highly available by deploying multiple instances, enable cluster support with the `alpha.cluster.master.enabled=true` parameter.
+Alpha can be highly available by deploying multiple instances. Enable cluster support with the
+`alpha.cluster.master.enabled=true` parameter, then the instances elect a master through the `master_lock` database
+table, and only the master node runs the event scanning and archive tasks.
+
+```yaml
+alpha:
+   cluster:
+      master:
+         enabled: true
+   spec:
+      saga:
+         db:
+            cluster:
+               type: jdbc     # lock provider type, default jdbc (based on the master_lock table)
+               expire: 5000   # lock expire time in milliseconds, default 5000
+```
 
 [src-TransactionClientHttpRequestInterceptor]: ../omega/omega-transport/omega-transport-resttemplate/src/main/java/org/apache/servicecomb/pack/omega/transport/resttemplate/TransactionClientHttpRequestInterceptor.java
 [src-TransactionHandlerInterceptor]: ../omega/omega-transport/omega-transport-resttemplate/src/main/java/org/apache/servicecomb/pack/omega/transport/resttemplate/TransactionHandlerInterceptor.java
@@ -884,7 +925,7 @@ alpha:
         archive:
           enabled: true          # enable the archive task, default false
           mode: DELETE           # DELETE or MIGRATE, default DELETE
-          retention-days: 30     # only handle the global transactions ended before this period, default 30
+          retention-days: 7      # only handle the global transactions ended before this period, default 7
           batch-size: 500        # max number of global transactions handled per run, default 500
           interval-seconds: 3600 # interval in seconds between two archive runs, default 3600
 ```
@@ -893,7 +934,7 @@ alpha:
 |-----------------------------------------------|----------|--------------------------------------------------------------------------------------------------------------|
 | `alpha.spec.saga.db.archive.enabled`          | `false`  | Enable or disable the archive task.                                                                          |
 | `alpha.spec.saga.db.archive.mode`             | `DELETE` | `DELETE` removes the finished events directly; `MIGRATE` copies them into the backup tables before deleting. |
-| `alpha.spec.saga.db.archive.retention-days`   | `30`     | Only the global transactions ended before the retention period are handled.                                  |
+| `alpha.spec.saga.db.archive.retention-days`   | `7`      | Only the global transactions ended before the retention period are handled.                                  |
 | `alpha.spec.saga.db.archive.batch-size`       | `500`    | The max number of global transactions handled per run.                                                       |
 | `alpha.spec.saga.db.archive.interval-seconds` | `3600`   | The interval in seconds between two archive runs.                                                            |
 
@@ -946,4 +987,4 @@ Alpha server needs no extra compression setting.
 
 ## Upgrade Guide
 
-[Pack 0.6.0 Migration Guide](./upgrade_guide/0.6.0-upgrade_guide.md)
+[Pack 0.6.0 Migration Guide](./upgrade_guide/0.6.0-upgrade-guide.md)

@@ -1,6 +1,7 @@
 # Pack | [English](README.md) [![Build Status](https://github.com/apache/servicecomb-pack/actions/workflows/master-push-build.yaml/badge.svg?branch=master)](https://github.com/apache/servicecomb-pack/actions/workflows/master-push-build.yaml?query=branch%3Amaster) [![Coverage Status](https://coveralls.io/repos/github/apache/servicecomb-pack/badge.svg?branch=master)](https://coveralls.io/github/apache/servicecomb-pack?branch=master) [![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.apache.servicecomb.pack/pack/badge.svg)](http://search.maven.org/#search%7Cga%7C1%7Corg.apache.servicecomb.pack) [![License](https://img.shields.io/badge/license-Apache%202-4EB1BA.svg)](https://www.apache.org/licenses/LICENSE-2.0.html) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=servicecomb-pack&metric=alert_status)](https://sonarcloud.io/dashboard?id=servicecomb-pack) [![Gitter](https://img.shields.io/badge/ServiceComb-Gitter-ff69b4.svg)](https://gitter.im/ServiceCombUsers/Saga)
 Apache ServiceComb Pack 是一个微服务应用的数据最终一致性解决方案。
 
+从 0.8.0 开始，Pack 基于 Spring Boot 3.3.x（`jakarta.*` 命名空间）构建，需要 JDK 17。
 
 ## 关键特性
 * 高可用：支持高可用的集群模式部署。
@@ -36,6 +37,8 @@ ServiceComb Pack 架构是由 **alpha** 和 **omega**组成，其中：
 
 
 ## 编译和运行代码
+
+编译需要 JDK 17、Maven 3.6+（或直接使用仓库自带的 `mvnw`），如需构建 docker 镜像还需安装 Docker。
 
 * 编译代码并且运行相关的单元测试
    ```bash
