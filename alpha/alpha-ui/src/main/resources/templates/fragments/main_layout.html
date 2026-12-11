@@ -16,7 +16,8 @@
   -->
 
 <!DOCTYPE html>
-<html lang="en" xmlns:layout="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" lang="en" xmlns:layout="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
 <head>
 
   <meta charset="utf-8">
@@ -25,7 +26,7 @@
   <meta name="description" content="">
   <meta name="author" content="">
 
-  <title>Alpha Admin - Dashboard</title>
+    <title th:text="#{title.dashboard}">Alpha Admin - Dashboard</title>
   <link th:href="@{/webjars/font-awesome/css/all.min.css}" rel="stylesheet" type="text/css">
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet" type="text/css">
   <link th:href="@{/css/sb-admin-2.min.css}" rel="stylesheet">
@@ -76,7 +77,40 @@
 <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/webjars/jquery-easing/jquery.easing.min.js}"></script>
-<script th:src="@{/webjars/momentjs/min/moment.min.js}"></script>
+<script th:src="@{/webjars/momentjs/min/moment-with-locales.min.js}"></script>
+
+<!-- UI texts for the page scripts, resolved from the message bundles -->
+<script th:inline="javascript">
+    window.ALPHA_I18N = {
+        locale: /*[[${#locale.toString()}]]*/ 'en',
+        dt: {
+            processing: /*[[#{dt.processing}]]*/ 'Processing...',
+            lengthMenu: /*[[#{dt.lengthMenu}]]*/ 'Show _MENU_ entries',
+            info: /*[[#{dt.info}]]*/ 'Showing _START_ to _END_ of _TOTAL_ entries',
+            infoEmpty: /*[[#{dt.infoEmpty}]]*/ 'Showing 0 to 0 of 0 entries',
+            infoFiltered: /*[[#{dt.infoFiltered}]]*/ '(filtered from _MAX_ total entries)',
+            zeroRecords: /*[[#{dt.zeroRecords}]]*/ 'No matching records found',
+            emptyTable: /*[[#{dt.emptyTable}]]*/ 'No data available in table',
+            paginate: {
+                first: /*[[#{dt.paginate.first}]]*/ 'First',
+                previous: /*[[#{dt.paginate.previous}]]*/ 'Previous',
+                next: /*[[#{dt.paginate.next}]]*/ 'Next',
+                last: /*[[#{dt.paginate.last}]]*/ 'Last'
+            }
+        },
+        all: /*[[#{dt.all}]]*/ 'All',
+        states: {
+            ALL: /*[[#{state.ALL}]]*/ 'ALL',
+            COMMITTED: /*[[#{state.COMMITTED}]]*/ 'COMMITTED',
+            COMPENSATED: /*[[#{state.COMPENSATED}]]*/ 'COMPENSATED',
+            SUSPENDED: /*[[#{state.SUSPENDED}]]*/ 'SUSPENDED',
+            PENDING: /*[[#{state.PENDING}]]*/ 'PENDING'
+        },
+        msPerEvent: /*[[#{js.msPerEvent}]]*/ 'ms / event',
+        msPerTransaction: /*[[#{js.msPerTransaction}]]*/ 'ms / transaction'
+    };
+    moment.locale(window.ALPHA_I18N.locale.replace('_', '-').toLowerCase());
+</script>
 
 <!-- Custom scripts for all pages-->
 <script th:src="@{/js/sb-admin-2.min.js}"></script>

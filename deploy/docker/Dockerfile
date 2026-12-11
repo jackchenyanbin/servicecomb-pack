@@ -17,7 +17,7 @@
 
 # Build the executable jar first, then build the image from the repository root:
 #   mvnw -pl alpha/alpha-server -am package -DskipTests
-#   docker build -f deploy/docker/Dockerfile -t alpha-server:0.8.0 .
+#   docker build -f deploy/docker/Dockerfile -t alpha-server:0.8.1 .
 FROM eclipse-temurin:17-jre
 
 # curl is used by the container health check
@@ -25,7 +25,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-ARG JAR_FILE=alpha/alpha-server/target/saga/alpha-server-0.8.0-exec.jar
+ARG JAR_FILE=alpha/alpha-server/target/saga/alpha-server-0.8.1-exec.jar
 COPY ${JAR_FILE} /app/alpha-server.jar
 
 # 8080: gRPC (alpha.server.port), 8090: HTTP/actuator (server.port)

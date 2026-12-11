@@ -31,8 +31,9 @@ $(document).ready(function () {
       data.query = queryValue;
     }
 
-    if($('select[name="state_select"]').find('option:selected').text() != 'ALL'){
-      data.state = $('select[name="state_select"]').find('option:selected').text()
+      // read the option value so the state filter keeps working with localized labels
+      if ($('select[name="state_select"]').find('option:selected').val() != 'ALL') {
+          data.state = $('select[name="state_select"]').find('option:selected').val()
     }
   }
 
@@ -40,7 +41,7 @@ $(document).ready(function () {
     pagingType: "simple_numbers",
     info: true,
     filter: false,
-    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+      lengthMenu: [[10, 25, 50, -1], [10, 25, 50, window.ALPHA_I18N.all]],
     processing: true,
     serverSide: true,
     order: [[4, "desc"]],
@@ -51,9 +52,7 @@ $(document).ready(function () {
         datatablesRequest(data);
       }
     },
-    language: {
-      lengthMenu: "_MENU_",
-    },
+      language: window.ALPHA_I18N.dt,
     columns: [
       {"data": "serviceName"},
       {"data": "instanceId"},
@@ -66,21 +65,29 @@ $(document).ready(function () {
     columnDefs: [
       {
         render: function (data, type, row) {
+            // data keeps the internal enum value, only the displayed label is localized
+            var label = window.ALPHA_I18N.states[data] || data;
           if (data == 'COMMITTED') {
-            return '<span class="text-success">' + data + '</span>'
+              return '<span class="text-success">' + label + '</span>'
           } else if (data == 'SUSPENDED') {
-            return '<span class="text-danger">' + data + '</span>'
+              return '<span class="text-danger">' + label + '</span>'
           } else if (data == 'COMPENSATED') {
-            return '<span class="text-warning">' + data + '</span>'
+              return '<span class="text-warning">' + label + '</span>'
           } else {
-            return data;
+              return label;
           }
         },
-        width: "50px",
         targets: 6
       },{
         render: function (data, type, row) {
-          return moment(data).format('LLL');
+            // a PENDING saga has no end time yet, its duration is meaningless
+            return row.state === 'PENDING' && type === 'display' ? '-' : data;
+        },
+            targets: 5
+        }, {
+            render: function (data, type, row) {
+                // unified time format, independent of the display locale
+                return moment(data).format('YYYY-MM-DD HH:mm:ss');
         },
         targets: 4
       }
@@ -98,11 +105,14 @@ $(document).ready(function () {
   $('#dataTable_wrapper .row:first div:last').removeClass("col-sm-12 col-md-6");
   $('#dataTable_wrapper .row:first div:first').addClass("col-sm-18 col-md-9");
   $('#dataTable_wrapper .row:first div:last').addClass("col-sm-6 col-md-3");
+    var states = window.ALPHA_I18N.states;
   var stateSelect = $('#dataTable_wrapper .row:first div:last').append(
       '<select name="state_select" class="custom-select custom-select-sm form-control form-control-sm">'
-      + '<option value="ALL">ALL</option><option value="COMMITTED">COMMITTED</option>'
-      + '<option value="COMPENSATED">COMPENSATED</option>'
-      + '<option value="SUSPENDED">SUSPENDED</option></select>');
+      + '<option value="ALL">' + states.ALL + '</option>'
+      + '<option value="COMMITTED">' + states.COMMITTED + '</option>'
+      + '<option value="COMPENSATED">' + states.COMPENSATED + '</option>'
+      + '<option value="SUSPENDED">' + states.SUSPENDED + '</option>'
+      + '<option value="PENDING">' + states.PENDING + '</option></select>');
   stateSelect.on('change',function(){
     transaction_table.ajax.reload();
   })

@@ -19,16 +19,16 @@
 <html xmlns:layout="http://www.w3.org/1999/xhtml" xmlns:th="http://www.w3.org/1999/xhtml"
       layout:decorate="~{fragments/main_layout}">
 <head>
-  <title>Alpha Admin - Transactions Details</title>
+    <title th:text="#{title.details}">Alpha Admin - Transactions Details</title>
 </head>
 <body>
 <div layout:fragment="content" class="container-fluid">
-  <h1 class="h3 mb-4 text-gray-800" th:text="'Transaction [' + ${globalTxId} + '] Details'"></h1>
+    <h1 class="h3 mb-4 text-gray-800" th:text="#{details.heading(${globalTxId})}"></h1>
   <div class="row">
     <div class="col-xl-8 col-lg-7">
       <div class="card shadow mb-4">
         <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-          <h6 class="m-0 font-weight-bold text-primary">Events</h6>
+            <h6 class="m-0 font-weight-bold text-primary" th:text="#{details.events}">Events</h6>
         </div>
         <div class="card-body">
           <div class="events" th:each="event,stat : ${events}">
@@ -40,10 +40,16 @@
                 <div><i class="fas fa-transgender"></i> <span class="small" th:text="${event.localTxId}"></span></div>
               </div>
               <div class="col-xl-6 col-lg-6">
-                <div><i class="fas fa-calendar"></i> <span class="small" th:text="${event.createTime}"></span></div>
+                  <div><i class="fas fa-calendar"></i> <span class="small"
+                                                             th:text="${#dates.format(event.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                  </div>
                 <div th:if="${event.type}==SagaStartedEvent"><i class="fas fa-clock"></i> <span class="small" th:text="${event.timeout}+'ms'"></span></div>
-                <div th:if="${event.type}==TxStartedEvent"><i class="fas fa-undo"></i> <span class="small" th:text="${event.reverseRetries} + '（delay ' + ${event.retryDelayInMilliseconds} + 'ms, timeout ' + ${event.reverseTimeout} + 's)'"></span></div>
-                <div th:if="${event.type}==TxStartedEvent"><i class="fas fa-redo"></i> <span class="small" th:text="${event.forwardRetries} + '（delay ' + ${event.retryDelayInMilliseconds} + 'ms, timeout ' + ${event.forwardTimeout} + 's)'"></span></div>
+                  <div th:if="${event.type}==TxStartedEvent"><i class="fas fa-undo"></i> <span class="small"
+                                                                                               th:text="${event.reverseRetries} + ' (' + #{details.delay} + ' ' + ${event.retryDelayInMilliseconds} + 'ms, ' + #{details.timeout} + ' ' + ${event.reverseTimeout} + 's)'"></span>
+                  </div>
+                  <div th:if="${event.type}==TxStartedEvent"><i class="fas fa-redo"></i> <span class="small"
+                                                                                               th:text="${event.forwardRetries} + ' (' + #{details.delay} + ' ' + ${event.retryDelayInMilliseconds} + 'ms, ' + #{details.timeout} + ' ' + ${event.forwardTimeout} + 's)'"></span>
+                  </div>
                 <div th:if="${event.type}==TxStartedEvent or ${event.type}==TxAbortedEvent or ${event.type}==TxCompensateAckFailedEvent or ${event.type}==TxCompensateAckTimeoutEvent or ${event.type}=='SagaAbortedEvent'" class="position-absolute" style="bottom: 0px; right: 15px;">
                   <i name="event_more" class="fas fa-caret-square-down" style="cursor:pointer" th:target="'div-more-'+${stat.index}"></i>
                 </div>
@@ -53,7 +59,9 @@
             <!-- TxStartedEvent more -->
             <div th:id="'div-more-'+${stat.index}" th:if="${event.type}==TxStartedEvent" class="d-none" style="padding-top: 10px">
               <div class="card border-primary">
-                <div class="card-header small border-primary bg-primary text-white">Compensation Method</div>
+                  <div class="card-header small border-primary bg-primary text-white"
+                       th:text="#{details.compensationMethod}">Compensation Method
+                  </div>
                 <div class="card-body">
                   <span class="small" th:text="${event.compensationMethod}"></span>
                 </div>
@@ -63,7 +71,9 @@
             <!-- TxAbortedEvent more -->
             <div th:id="'div-more-'+${stat.index}" th:if="${event.type}==TxAbortedEvent or ${event.type}==TxCompensateAckFailedEvent or ${event.type}==TxCompensateAckTimeoutEvent or ${event.type}==SagaAbortedEvent" class="d-none" style="padding-top: 10px">
               <div class="card border-danger">
-                <div class="card-header small border-danger bg-danger text-white">Exception Stack</div>
+                  <div class="card-header small border-danger bg-danger text-white" th:text="#{details.exceptionStack}">
+                      Exception Stack
+                  </div>
                 <div class="card-body">
                   <span class="small" style="white-space: pre-line" th:text="${event.exception}"></span>
                 </div>
@@ -75,7 +85,9 @@
             <hr/>
             <div th:if="${state}=='SUSPENDED'" class="row text-danger">
               <div class="col-xl-12 col-lg-12">
-                <div><span class="small" th:text="'Suspended Type: ' + ${suspendedType} + ' - ' + ${endTime}"></span></div>
+                  <div><span class="small"
+                             th:text="#{details.suspendedType} + ' ' + ${suspendedType} + ' - ' + ${#dates.format(endTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                  </div>
               </div>
             </div>
           </div>
@@ -87,15 +99,21 @@
     <div class="col-xl-4 col-lg-5">
       <div class="card shadow mb-4">
         <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-          <h6 class="m-0 font-weight-bold text-primary">Sub Transactions</h6>
+            <h6 class="m-0 font-weight-bold text-primary" th:text="#{details.subTransactions}">Sub Transactions</h6>
         </div>
         <!-- Card Body -->
         <div class="card-body">
           <div class="subTransactions" th:each="subTransaction, stat: ${subTransactions}">
             <div><i class="fas fa-transgender"></i> <span class="small" th:text="${subTransaction.localTxId}"></span></div>
-            <div><i class="fas fa-calendar"></i> <span class="small" th:text="${subTransaction.beginTime}"></span></div>
-            <div><i class="fas fa-calendar"></i> <span class="small" th:text="${subTransaction.endTime}"></span></div>
-            <div><i class="fas fa-bullhorn"></i> <span class="small" th:text="${subTransaction.state}"></span></div>
+              <div><i class="fas fa-calendar"></i> <span class="small"
+                                                         th:text="${#dates.format(subTransaction.beginTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+              </div>
+              <div><i class="fas fa-calendar"></i> <span class="small"
+                                                         th:text="${#dates.format(subTransaction.endTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+              </div>
+              <div><i class="fas fa-bullhorn"></i> <span class="small"
+                                                         th:text="${#messages.msgOrNull('state.' + subTransaction.state)} ?: ${subTransaction.state}"></span>
+              </div>
             <div><i class="fas fa-clock"></i> <span class="small" th:text="${subTransaction.durationTime}+' ms'"></span></div>
             <hr th:if="${!stat.last}"/>
           </div>

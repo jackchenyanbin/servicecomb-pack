@@ -31,9 +31,16 @@ CREATE TABLE IF NOT EXISTS TxEvent (
   payloads bytea
 );
 
-CREATE INDEX IF NOT EXISTS saga_events_index ON TxEvent (surrogateId, globalTxId, localTxId, type, expiryTime);
-CREATE INDEX IF NOT EXISTS saga_global_tx_index ON TxEvent (globalTxId);
+-- saga_events_index (surrogateId-leading, duplicated the primary key) and
+-- saga_global_tx_index (left prefix of saga_events_tx_local_type_index) were
+-- removed as redundant; existing deployments should DROP them manually.
 CREATE INDEX IF NOT EXISTS saga_events_archive_index ON TxEvent (type, creationTime);
+-- hot-path indexes: scanner type/cursor seeks, index-only subquery probes,
+-- timeout scan by expiry, and the serviceName REST lookup
+CREATE INDEX IF NOT EXISTS saga_events_type_id_index ON TxEvent (type, surrogateId);
+CREATE INDEX IF NOT EXISTS saga_events_tx_local_type_index ON TxEvent (globalTxId, localTxId, type);
+CREATE INDEX IF NOT EXISTS saga_events_type_expiry_index ON TxEvent (type, expiryTime);
+CREATE INDEX IF NOT EXISTS saga_events_service_index ON TxEvent (serviceName);
 
 
 CREATE TABLE IF NOT EXISTS Command (
@@ -52,6 +59,9 @@ CREATE TABLE IF NOT EXISTS Command (
 );
 
 CREATE INDEX IF NOT EXISTS saga_commands_index ON Command (surrogateId, eventId, globalTxId, localTxId, status);
+-- markCommandAsDone seeks by transaction; the compensate picker seeks by status
+CREATE INDEX IF NOT EXISTS saga_commands_tx_local_status_index ON Command (globalTxId, localTxId, status);
+CREATE INDEX IF NOT EXISTS saga_commands_status_tx_index ON Command (status, globalTxId, eventId);
 
 
 CREATE TABLE IF NOT EXISTS TxTimeout (
@@ -70,6 +80,8 @@ CREATE TABLE IF NOT EXISTS TxTimeout (
 
 CREATE INDEX IF NOT EXISTS saga_timeouts_index ON TxTimeout (surrogateId, expiryTime, globalTxId, localTxId, status);
 CREATE INDEX IF NOT EXISTS saga_timeouts_expiry_index ON TxTimeout (status, expiryTime);
+-- partial index: the periodic mark-done update only touches non-DONE rows
+CREATE INDEX IF NOT EXISTS saga_timeouts_active_index ON TxTimeout (globalTxId, localTxId) WHERE status <> 'DONE';
 
 
 CREATE TABLE IF NOT EXISTS TxEvent_backup (

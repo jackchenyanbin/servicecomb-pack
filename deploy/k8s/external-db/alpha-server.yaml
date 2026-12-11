@@ -15,15 +15,17 @@
 ## limitations under the License.
 ## ---------------------------------------------------------------------------
 
+# External database variant of deploy/k8s/internal-db/alpha-server.yaml: the datasource
+# points to a PostgreSQL on the host machine configured in alpha-db-secret.yaml.
 # Build and load the image before applying, e.g. for a local cluster:
 #   mvnw -pl alpha/alpha-server -am package -DskipTests
-#   docker build -f deploy/docker/Dockerfile -t alpha-server:0.8.0 .
+#   docker build -f deploy/docker/Dockerfile -t alpha-server:0.8.1 .
 # For a remote cluster, push the image to your registry and replace the image
-# below with <registry>/alpha-server:0.8.0, then set imagePullPolicy accordingly.
+# below with <registry>/alpha-server:0.8.1, then set imagePullPolicy accordingly.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: alphaserver
+  name: alpha-server
   namespace: servicecomb
 spec:
   # alpha-server elects a master through the jdbc master_lock table, so the
@@ -31,29 +33,39 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: alphaserver
+      app: alpha-server
   template:
     metadata:
       labels:
-        app: alphaserver
+        app: alpha-server
     spec:
       # do not inject the service environment variables, e.g. ALPHA_SERVER_PORT=tcp://...
       # would clash with the Spring property alpha.server.port through relaxed binding
       enableServiceLinks: false
       initContainers:
-        # wait for PostgreSQL and initialize the schema, the script is idempotent
+        # wait for the external PostgreSQL and initialize the schema, the script is idempotent
         - name: init-schema
           image: postgres:16
           command: [ "sh", "-c" ]
           args:
             - |
-              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do
-                echo "waiting for postgres"; sleep 2;
+              until pg_isready -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER"; do
+                echo "waiting for the external postgres"; sleep 2;
               done;
-              PGPASSWORD="$POSTGRES_PASSWORD" psql -h postgres -p 5432 \
+              PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" \
                 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
                 -v ON_ERROR_STOP=1 -f /schema/schema-postgresql.sql
           env:
+            - name: POSTGRES_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_PORT
             - name: POSTGRES_DB
               valueFrom:
                 secretKeyRef:
@@ -73,8 +85,8 @@ spec:
             - name: schema
               mountPath: /schema
       containers:
-        - name: alphaserver
-          image: alpha-server:0.8.0
+        - name: alpha-server
+          image: alpha-server:0.8.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -82,11 +94,27 @@ spec:
             - containerPort: 8090
               name: http
           env:
+            # host/port/db come from the secret, $(VAR) is expanded by Kubernetes
+            - name: POSTGRES_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_DB
             # override the datasource through Spring relaxed binding
             - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_DRIVER_CLASS_NAME
               value: org.postgresql.Driver
             - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_URL
-              value: jdbc:postgresql://postgres:5432/saga
+              value: jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)
             - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -100,7 +128,7 @@ spec:
             - name: ALPHA_SPEC_TCC_DB_DATASOURCE_DRIVER_CLASS_NAME
               value: org.postgresql.Driver
             - name: ALPHA_SPEC_TCC_DB_DATASOURCE_URL
-              value: jdbc:postgresql://postgres:5432/saga
+              value: jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)
             - name: ALPHA_SPEC_TCC_DB_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:

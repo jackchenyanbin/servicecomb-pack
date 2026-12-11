@@ -29,3 +29,16 @@ div.dataTables_paginate {
 div.dataTables_paginate {
   float: right
 }
+
+/* CJK text can break between any characters, which collapses narrow columns
+   (e.g. the state column) into vertical one-character lines; keep cells and
+   toolbar labels on a single line, the responsive wrapper scrolls if needed */
+table.dataTable th,
+table.dataTable td {
+    white-space: nowrap
+}
+
+div.dataTables_length label,
+div.dataTables_info {
+    white-space: nowrap
+}

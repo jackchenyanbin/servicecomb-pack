@@ -42,3 +42,6 @@ ddata-*
 
 #flatten-maven-plugin
 **/.flattened-pom.xml
+
+#local database credentials for deploy/docker/external-db
+.env

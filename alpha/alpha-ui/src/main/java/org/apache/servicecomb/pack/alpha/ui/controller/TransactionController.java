@@ -17,13 +17,6 @@
 
 package org.apache.servicecomb.pack.alpha.ui.controller;
 
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
 import org.apache.servicecomb.pack.alpha.core.api.APIv1;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.GlobalTransaction;
 import org.apache.servicecomb.pack.alpha.core.fsm.repository.model.PagingGlobalTransactions;
@@ -39,6 +32,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -49,7 +43,16 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Base64.Decoder;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @EnableScheduling
@@ -145,6 +148,9 @@ public class TransactionController {
     List<EventDTO> events = new ArrayList<>();
     List<SubTransactionDTO> subTransactions = new ArrayList<>();
     GlobalTransaction globalTransaction = findGlobalTransactionByGlobalTxId(globalTxId);
+      if (globalTransaction == null) {
+          throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction " + globalTxId + " not found");
+      }
     globalTransaction.getEvents().forEach(event -> {
       EventDTO eventDTO = EventDTO.builder()
           // Common Event properties

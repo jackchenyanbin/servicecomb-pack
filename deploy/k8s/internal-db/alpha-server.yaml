@@ -1,0 +1,156 @@
+## ---------------------------------------------------------------------------
+## Licensed to the Apache Software Foundation (ASF) under one or more
+## contributor license agreements.  See the NOTICE file distributed with
+## this work for additional information regarding copyright ownership.
+## The ASF licenses this file to You under the Apache License, Version 2.0
+## (the "License"); you may not use this file except in compliance with
+## the License.  You may obtain a copy of the License at
+##
+##      http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+## ---------------------------------------------------------------------------
+
+# Internal database variant: alpha-server connects to the in-cluster PostgreSQL
+# deployed by postgres.yaml in this directory.
+#
+# Apply in this order (schema ConfigMap and Service are shared with the external variant):
+#   kubectl apply -f deploy/k8s/internal-db/postgres.yaml
+#   kubectl apply -f deploy/k8s/alpha-schema-configmap.yaml
+#   kubectl apply -f deploy/k8s/internal-db/alpha-server.yaml
+#   kubectl apply -f deploy/k8s/alpha-service.yaml
+#
+# Build and load the image before applying, e.g. for a local cluster:
+#   mvnw -pl alpha/alpha-server -am package -DskipTests
+#   docker build -f deploy/docker/Dockerfile -t alpha-server:0.8.1 .
+# For a remote cluster, push the image to your registry and replace the image
+# below with <registry>/alpha-server:0.8.1, then set imagePullPolicy accordingly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alpha-server
+  namespace: servicecomb
+spec:
+  # alpha-server elects a master through the jdbc master_lock table, so the
+  # replicas can be scaled out; the archive task only runs on the master node
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alpha-server
+  template:
+    metadata:
+      labels:
+        app: alpha-server
+    spec:
+      # do not inject the service environment variables, e.g. ALPHA_SERVER_PORT=tcp://...
+      # would clash with the Spring property alpha.server.port through relaxed binding
+      enableServiceLinks: false
+      initContainers:
+        # wait for PostgreSQL and initialize the schema, the script is idempotent
+        - name: init-schema
+          image: postgres:16
+          command: [ "sh", "-c" ]
+          args:
+            - |
+              until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER"; do
+                echo "waiting for postgres"; sleep 2;
+              done;
+              PGPASSWORD="$POSTGRES_PASSWORD" psql -h postgres -p 5432 \
+                -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+                -v ON_ERROR_STOP=1 -f /schema/schema-postgresql.sql
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: schema
+              mountPath: /schema
+      containers:
+        - name: alpha-server
+          image: alpha-server:0.8.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: grpc
+            - containerPort: 8090
+              name: http
+          env:
+            # override the datasource through Spring relaxed binding
+            - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_DRIVER_CLASS_NAME
+              value: org.postgresql.Driver
+            - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/saga
+            - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_USER
+            - name: ALPHA_SPEC_SAGA_DB_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: ALPHA_SPEC_TCC_DB_DATASOURCE_DRIVER_CLASS_NAME
+              value: org.postgresql.Driver
+            - name: ALPHA_SPEC_TCC_DB_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/saga
+            - name: ALPHA_SPEC_TCC_DB_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_USER
+            - name: ALPHA_SPEC_TCC_DB_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alpha-db-secret
+                  key: POSTGRES_PASSWORD
+            # archive/backup of the finished saga transactions, uncomment to enable
+            # - name: ALPHA_SPEC_SAGA_DB_ARCHIVE_ENABLED
+            #   value: "true"
+            # - name: ALPHA_SPEC_SAGA_DB_ARCHIVE_MODE
+            #   value: MIGRATE          # DELETE or MIGRATE, default DELETE
+            # - name: ALPHA_SPEC_SAGA_DB_ARCHIVE_RETENTION_DAYS
+            #   value: "7"              # default 7
+            # - name: ALPHA_SPEC_SAGA_DB_ARCHIVE_BATCH_SIZE
+            #   value: "500"            # default 500
+            # - name: ALPHA_SPEC_SAGA_DB_ARCHIVE_INTERVAL_SECONDS
+            #   value: "3600"           # default 3600
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8090
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8090
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 500m
+            limits:
+              memory: 1Gi
+              cpu: 1000m
+      volumes:
+        - name: schema
+          configMap:
+            name: alpha-schema

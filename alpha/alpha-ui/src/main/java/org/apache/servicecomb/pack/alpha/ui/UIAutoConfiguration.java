@@ -20,19 +20,48 @@ package org.apache.servicecomb.pack.alpha.ui;
 import org.apache.servicecomb.pack.alpha.ui.config.WebSocketConfig;
 import org.apache.servicecomb.pack.alpha.ui.controller.IndexController;
 import org.apache.servicecomb.pack.alpha.ui.controller.TransactionController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+
+import java.util.Locale;
 
 @Configuration
-@ConditionalOnProperty(value = {"alpha.feature.akka.enabled"})
+// the admin UI also works in saga-db mode, where the transactions are read back from the event table
+@ConditionalOnExpression("'${alpha.feature.akka.enabled:false}'.equalsIgnoreCase('true') or '${alpha.spec.names:}'.contains('saga-db')")
 @Import({WebSocketConfig.class, IndexController.class, TransactionController.class})
-public class UIAutoConfiguration {
+public class UIAutoConfiguration implements WebMvcConfigurer {
 
   @Bean
   public RestTemplate restTemplate(){
     return new RestTemplate();
+  }
+
+  // remember the language picked in the topbar across sessions, English by default
+  @Bean
+  public LocaleResolver localeResolver() {
+    CookieLocaleResolver resolver = new CookieLocaleResolver("ALPHA_UI_LANG");
+    resolver.setDefaultLocale(Locale.ENGLISH);
+    return resolver;
+  }
+
+  // switch the locale with ?lang=en / ?lang=zh_CN on any UI page
+  @Bean
+  public LocaleChangeInterceptor localeChangeInterceptor() {
+    LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
+    interceptor.setParamName("lang");
+    return interceptor;
+  }
+
+  @Override
+  public void addInterceptors(InterceptorRegistry registry) {
+    registry.addInterceptor(localeChangeInterceptor());
   }
 }

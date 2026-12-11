@@ -1,0 +1,97 @@
+## ---------------------------------------------------------------------------
+## Licensed to the Apache Software Foundation (ASF) under one or more
+## contributor license agreements.  See the NOTICE file distributed with
+## this work for additional information regarding copyright ownership.
+## The ASF licenses this file to You under the Apache License, Version 2.0
+## (the "License"); you may not use this file except in compliance with
+## the License.  You may obtain a copy of the License at
+##
+##      http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+## ---------------------------------------------------------------------------
+
+# Start alpha-server against a PostgreSQL running on the host machine
+# (no postgres container is created by this file):
+#   mvnw -pl alpha/alpha-server -am package -DskipTests
+#   docker compose -f deploy/docker/external-db/docker-compose.yaml up -d --build
+# Then check http://localhost:8090/actuator/health
+#
+# The database connection defaults to host.docker.internal:5432/saga (saga/password).
+# Copy .env.example to .env in this directory and fill in your own credentials;
+# docker compose loads it automatically. Shell environment variables take precedence.
+#
+# Prerequisites on the host PostgreSQL:
+#   - the target database (DB_NAME) and user already exist
+#   - postgresql.conf: listen_addresses allows the docker bridge network (e.g. '*')
+#   - pg_hba.conf: accepts connections from the docker subnet (Docker Desktop
+#     usually works out of the box via host.docker.internal)
+# The schema-init container waits for the database and applies the idempotent
+# schema script, so it is safe to restart against an already initialized database.
+services:
+  schema-init:
+    image: postgres:16
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PGHOST: ${DB_HOST:-host.docker.internal}
+      PGPORT: ${DB_PORT:-5432}
+      PGDATABASE: ${DB_NAME:-saga}
+      PGUSER: ${DB_USER:-saga}
+      PGPASSWORD: ${DB_PASSWORD:-password}
+      # create the tables in the target schema
+      PGOPTIONS: -c search_path=${DB_SCHEMA:-public}
+    volumes:
+      - ../../../alpha/alpha-server/src/main/resources/schema-postgresql.sql:/schema/schema-postgresql.sql:ro
+    command:
+      - sh
+      - -c
+      - |
+        until pg_isready -h "$$PGHOST" -p "$$PGPORT" -U "$$PGUSER"; do
+          echo "waiting for the host postgres"; sleep 2;
+        done;
+        psql -v ON_ERROR_STOP=1 -f /schema/schema-postgresql.sql
+    restart: "no"
+
+  alpha-server:
+    build:
+      context: ../../..
+      dockerfile: deploy/docker/Dockerfile
+    image: alpha-server:0.8.1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      schema-init:
+        condition: service_completed_successfully
+    environment:
+      # match the host timezone: the timestamp columns store wall-clock time, so the
+      # JVM must interpret them in the same zone as the applications writing them
+      TZ: ${TZ:-Asia/Shanghai}
+      # override the datasource through Spring relaxed binding
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_URL: jdbc:postgresql://${DB_HOST:-host.docker.internal}:${DB_PORT:-5432}/${DB_NAME:-saga}?currentSchema=${DB_SCHEMA:-public}
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_USERNAME: ${DB_USER:-saga}
+      ALPHA_SPEC_SAGA_DB_DATASOURCE_PASSWORD: ${DB_PASSWORD:-password}
+      ALPHA_SPEC_TCC_DB_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      ALPHA_SPEC_TCC_DB_DATASOURCE_URL: jdbc:postgresql://${DB_HOST:-host.docker.internal}:${DB_PORT:-5432}/${DB_NAME:-saga}?currentSchema=${DB_SCHEMA:-public}
+      ALPHA_SPEC_TCC_DB_DATASOURCE_USERNAME: ${DB_USER:-saga}
+      ALPHA_SPEC_TCC_DB_DATASOURCE_PASSWORD: ${DB_PASSWORD:-password}
+      # archive/backup of the finished saga transactions, uncomment to enable
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_ENABLED: "true"
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_MODE: MIGRATE          # DELETE or MIGRATE, default DELETE
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_RETENTION_DAYS: "7"    # default 7
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_BATCH_SIZE: "500"      # default 500
+      # ALPHA_SPEC_SAGA_DB_ARCHIVE_INTERVAL_SECONDS: "3600" # default 3600
+    ports:
+      - "8090:8090" # HTTP/actuator
+      - "8080:8080" # gRPC
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8090/actuator/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s

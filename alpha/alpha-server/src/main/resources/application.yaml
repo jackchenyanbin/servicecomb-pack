@@ -85,6 +85,9 @@ alpha:
 spring:
   main:
     allow-bean-definition-overriding: true
+  messages:
+    # keep the UI on the requested locale instead of falling back to the JVM system locale
+    fallback-to-system-locale: false
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
   sql:

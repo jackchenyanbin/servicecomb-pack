@@ -16,7 +16,8 @@
   -->
 
 <!DOCTYPE html>
-<html lang="en" xmlns:layout="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" lang="en"
+      xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -24,7 +25,7 @@
   <meta name="description" content="">
   <meta name="author" content="">
 
-  <title>Alpha Admin - Dashboard</title>
+    <title th:text="#{title.error}">Alpha Admin - Dashboard</title>
   <link th:href="@{/webjars/font-awesome/css/all.min.css}" rel="stylesheet" type="text/css">
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet" type="text/css">
   <link th:href="@{/css/sb-admin-2.min.css}" rel="stylesheet">
@@ -33,9 +34,9 @@
 <div class="container-fluid">
   <div class="text-center">
     <div class="error mx-auto" data-text="404">404</div>
-    <p class="lead text-gray-800 mb-5">Page Not Found</p>
-    <p class="text-gray-800 mb-3">Alpha UI only supports state machine mode</p>
-    <a th:href="@{/admin}">&larr; Back to Dashboard</a>
+      <p class="lead text-gray-800 mb-5" th:text="#{error.notFound}">Page Not Found</p>
+      <p class="text-gray-800 mb-3" th:text="#{error.hint}">Alpha UI only supports state machine mode</p>
+      <a th:href="@{/admin}">&larr; <span th:text="#{error.back}">Back to Dashboard</span></a>
   </div>
 </div>
 </body>

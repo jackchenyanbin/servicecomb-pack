@@ -26,7 +26,9 @@
   <!-- Topbar Search -->
   <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search" action="/ui/search">
     <div class="input-group">
-      <input type="text" name="globalTxId" class="form-control bg-light border-0 small" placeholder="Search for Global Transaction ID ..." aria-label="Search" aria-describedby="basic-addon2">
+        <input type="text" name="globalTxId" class="form-control bg-light border-0 small"
+               placeholder="Search for Global Transaction ID ..." th:placeholder="#{search.placeholder}"
+               aria-label="Search" aria-describedby="basic-addon2">
       <div class="input-group-append">
         <button class="btn btn-primary" type="submit">
           <i class="fas fa-search fa-sm"></i>
@@ -47,7 +49,9 @@
       <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in" aria-labelledby="searchDropdown">
         <form class="form-inline mr-auto w-100 navbar-search" action="/ui/search">
           <div class="input-group">
-            <input type="text" name="globalTxId" class="form-control bg-light border-0 small" placeholder="Search for Global Transaction ID ..." aria-label="Search" aria-describedby="basic-addon2">
+              <input type="text" name="globalTxId" class="form-control bg-light border-0 small"
+                     placeholder="Search for Global Transaction ID ..." th:placeholder="#{search.placeholder}"
+                     aria-label="Search" aria-describedby="basic-addon2">
             <div class="input-group-append">
               <button class="btn btn-primary" type="submit">
                 <i class="fas fa-search fa-sm"></i>
@@ -57,7 +61,31 @@
         </form>
       </div>
     </li>
+
+      <!-- Nav Item - Language Switch -->
+      <li class="nav-item dropdown no-arrow">
+          <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button" data-toggle="dropdown"
+             aria-haspopup="true" aria-expanded="false">
+              <i class="fas fa-globe fa-fw"></i>
+              <span class="small" th:text="#{lang.label}">Language</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="languageDropdown">
+              <a class="dropdown-item" href="#" onclick="switchLang('en'); return false;"
+                 th:text="#{lang.en}">English</a>
+              <a class="dropdown-item" href="#" onclick="switchLang('zh_CN'); return false;"
+                 th:text="#{lang.zh}">简体中文</a>
+          </div>
+      </li>
   </ul>
+
+    <script th:inline="javascript">
+        // reload the current page with the lang parameter, keeping existing query parameters
+        function switchLang(lang) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('lang', lang);
+            window.location.href = url.toString();
+        }
+    </script>
 
 </nav>
 <!-- End of Topbar -->

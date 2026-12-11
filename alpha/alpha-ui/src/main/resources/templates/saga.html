@@ -19,12 +19,12 @@
 <html xmlns:layout="http://www.w3.org/1999/xhtml" xmlns:th="http://www.w3.org/1999/xhtml"
       layout:decorate="~{fragments/main_layout}">
 <head>
-  <title>Alpha Admin - Saga Transactions</title>
+    <title th:text="#{title.saga}">Alpha Admin - Saga Transactions</title>
 </head>
 <body>
 <div layout:fragment="content" class="container-fluid">
   <!-- Page Heading -->
-  <h1 class="h3 mb-4 text-gray-800">Saga Global Transaction </h1>
+    <h1 class="h3 mb-4 text-gray-800" th:text="#{saga.heading}">Saga Global Transaction </h1>
   <!-- Transaction Table -->
   <div id="transaction_config" ajax="/ui/transaction/sagalist">
     <div th:replace="fragments/transaction_table :: transaction_table"></div>
